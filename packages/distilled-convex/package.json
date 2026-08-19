@@ -1,0 +1,77 @@
+{
+  "name": "distilled-convex",
+  "version": "0.0.1",
+  "description": "Effect-native Convex Management API generated from OpenAPI",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "bun": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./Client": {
+      "types": "./dist/client.d.ts",
+      "bun": "./src/client.ts",
+      "import": "./dist/client.js"
+    },
+    "./Credentials": {
+      "types": "./dist/credentials.d.ts",
+      "bun": "./src/credentials.ts",
+      "import": "./dist/credentials.js"
+    },
+    "./Errors": {
+      "types": "./dist/errors.d.ts",
+      "bun": "./src/errors.ts",
+      "import": "./dist/errors.js"
+    },
+    "./Operations": {
+      "types": "./dist/operations/index.d.ts",
+      "bun": "./src/operations/index.ts",
+      "import": "./dist/operations/index.js"
+    },
+    "./Retry": {
+      "types": "./dist/retry.d.ts",
+      "bun": "./src/retry.ts",
+      "import": "./dist/retry.js"
+    },
+    "./Sensitive": {
+      "types": "./dist/sensitive.d.ts",
+      "bun": "./src/sensitive.ts",
+      "import": "./dist/sensitive.js"
+    },
+    "./Traits": {
+      "types": "./dist/traits.d.ts",
+      "bun": "./src/traits.ts",
+      "import": "./dist/traits.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "generate": "bun run scripts/generate.ts && oxfmt src/operations",
+    "specs:fetch": "bun run scripts/fetch-spec.ts",
+    "prepublishOnly": "bun run check && bun run test && bun run build"
+  },
+  "dependencies": {
+    "@distilled.cloud/core": "0.29.1"
+  },
+  "devDependencies": {
+    "@effect/platform-bun": "4.0.0-beta.99",
+    "@effect/platform-node": "4.0.0-beta.99",
+    "@types/node": "^24.0.0",
+    "effect": "4.0.0-beta.99",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "peerDependencies": {
+    "effect": ">=4.0.0-beta.97 <5"
+  }
+}

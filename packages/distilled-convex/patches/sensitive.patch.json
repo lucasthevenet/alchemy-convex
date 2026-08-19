@@ -1,0 +1,20 @@
+{
+  "description": "Mark Convex credentials as sensitive generated outputs",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/components/schemas/AdminKey/x-sensitive",
+      "value": true
+    },
+    {
+      "op": "add",
+      "path": "/components/schemas/CreatePersonalAccessTokenResponse/properties/accessToken/x-sensitive",
+      "value": true
+    },
+    {
+      "op": "add",
+      "path": "/components/schemas/CreateTeamAccessTokenResponse/properties/accessToken/x-sensitive",
+      "value": true
+    }
+  ]
+}

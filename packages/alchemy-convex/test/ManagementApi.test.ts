@@ -26,23 +26,59 @@ const credentialsLayer = (type: "accessToken" | "oauth") =>
     ),
   );
 
+const requestMethod = (
+  call: readonly [string | URL | Request, (RequestInit | undefined)?],
+): string | undefined =>
+  call[0] instanceof Request ? call[0].method : call[1]?.method;
+
+const requestBody = async (
+  call: readonly [string | URL | Request, (RequestInit | undefined)?],
+): Promise<unknown> => {
+  if (call[0] instanceof Request) return call[0].clone().json();
+  const body = call[1]?.body;
+  if (typeof body === "string") return JSON.parse(body);
+  if (body instanceof Uint8Array) {
+    return JSON.parse(new TextDecoder().decode(body));
+  }
+  if (body instanceof ArrayBuffer) {
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(body)));
+  }
+  throw new Error(`Unsupported test request body: ${String(body)}`);
+};
+
 afterEach(() => vi.unstubAllGlobals());
 
-describe("ConvexManagementApi", () => {
+describe.sequential("ConvexManagementApi", () => {
   it("finds an existing project without creating it", async () => {
     const fetchMock = vi.fn(
       async (input: string | URL | Request, _init?: RequestInit) => {
         const url = String(input);
         if (url.endsWith("/token_details")) {
           return new Response(
-            JSON.stringify({ type: "teamToken", teamId: 7 }),
+            JSON.stringify({
+              id: 1,
+              type: "teamToken",
+              teamId: 7,
+              name: "test-token",
+              createTime: 1_700_000_000_000,
+            }),
             { status: 200 },
           );
         }
         if (url.includes("/teams/7/projects?")) {
           return new Response(
             JSON.stringify({
-              items: [{ id: 42, name: "backend", slug: "backend" }],
+              items: [
+                {
+                  id: 42,
+                  name: "backend",
+                  slug: "backend",
+                  teamId: 7,
+                  teamSlug: "alchemy-team",
+                  createTime: 1_700_000_000_000,
+                },
+              ],
+              pagination: { hasMore: false, nextCursor: null },
             }),
             { status: 200 },
           );
@@ -54,6 +90,7 @@ describe("ConvexManagementApi", () => {
             slug: "backend",
             teamId: 7,
             teamSlug: "alchemy-team",
+            createTime: 1_700_000_000_000,
             prodDeploymentName: "kind-otter-123",
           }),
           { status: 200 },
@@ -94,16 +131,29 @@ describe("ConvexManagementApi", () => {
         const url = String(input);
         if (url.endsWith("/token_details")) {
           return new Response(
-            JSON.stringify({ type: "teamToken", teamId: 7 }),
+            JSON.stringify({
+              id: 1,
+              type: "teamToken",
+              teamId: 7,
+              name: "test-token",
+              createTime: 1_700_000_000_000,
+            }),
             { status: 200 },
           );
         }
         if (url.includes("/teams/7/projects?")) {
-          return new Response(JSON.stringify({ items: [] }), { status: 200 });
+          return new Response(
+            JSON.stringify({
+              items: [],
+              pagination: { hasMore: false, nextCursor: null },
+            }),
+            { status: 200 },
+          );
         }
         if (url.endsWith("/teams/7/create_project")) {
           return new Response(
             JSON.stringify({
+              projectId: 42,
               id: 42,
               slug: "my-stack-backend-production-abc",
               deploymentName: "generated-fox-456",
@@ -118,6 +168,7 @@ describe("ConvexManagementApi", () => {
             slug: "my-stack-backend-production-abc",
             teamId: 7,
             teamSlug: "alchemy-team",
+            createTime: 1_700_000_000_000,
             prodDeploymentName: "generated-fox-456",
           }),
           { status: 200 },
@@ -150,9 +201,7 @@ describe("ConvexManagementApi", () => {
       managedProject: true,
     });
     expect(fetchMock).toHaveBeenCalledTimes(4);
-    expect(
-      JSON.parse(String((fetchMock.mock.calls[2]![1] as RequestInit).body)),
-    ).toEqual({
+    expect(await requestBody(fetchMock.mock.calls[2]!)).toEqual({
       projectName: "my-stack-backend-production-abc",
       deploymentType: "prod",
     });
@@ -166,11 +215,15 @@ describe("ConvexManagementApi", () => {
             id: 99,
             projectId: 42,
             name: "kind-otter-123",
+            createTime: 1_700_000_000_000,
             deploymentType: "prod",
             reference: "production",
+            region: "aws-us-east-1",
             isDefault: true,
             deploymentUrl: "https://kind-otter-123.convex.cloud",
             expiresAt: null,
+            class: "default",
+            kind: "cloud",
           }),
           { status: 200 },
         ),
@@ -212,11 +265,15 @@ describe("ConvexManagementApi", () => {
               id: 100,
               projectId: 42,
               name: "quick-fox-456",
+              createTime: 1_700_000_000_000,
               deploymentType: "preview",
               reference: "preview/pr-123",
+              region: "aws-us-east-1",
               isDefault: false,
               deploymentUrl: "https://quick-fox-456.convex.cloud",
               expiresAt: null,
+              class: "default",
+              kind: "cloud",
             },
           ]),
           { status: 200 },
@@ -261,11 +318,15 @@ describe("ConvexManagementApi", () => {
               id: 100,
               projectId: 42,
               name: "quick-fox-456",
+              createTime: 1_700_000_000_000,
               deploymentType: "preview",
               reference: "preview/my-stack-backend",
+              region: "aws-us-east-1",
               isDefault: false,
               deploymentUrl: "https://quick-fox-456.convex.cloud",
               expiresAt: 2_000_000_000_000,
+              class: "default",
+              kind: "cloud",
             }),
             { status: 200 },
           );
@@ -298,9 +359,7 @@ describe("ConvexManagementApi", () => {
       managedDeployment: true,
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(
-      JSON.parse(String((fetchMock.mock.calls[1]![1] as RequestInit).body)),
-    ).toEqual({
+    expect(await requestBody(fetchMock.mock.calls[1]!)).toEqual({
       type: "preview",
       reference: "my-stack-backend",
       expiresAt: 2_000_000_000_000,
@@ -320,11 +379,15 @@ describe("ConvexManagementApi", () => {
               id: 100,
               projectId: 42,
               name: "accurate-grouse-679",
+              createTime: 1_700_000_000_000,
               deploymentType: "preview",
               reference: "preview/preview-lucas",
+              region: "aws-us-east-1",
               isDefault: false,
               deploymentUrl: "https://accurate-grouse-679.convex.cloud",
               expiresAt: null,
+              class: "default",
+              kind: "cloud",
             }),
             { status: 200 },
           );
@@ -368,11 +431,15 @@ describe("ConvexManagementApi", () => {
               id: 100,
               projectId: 42,
               name: "quick-fox-456",
+              createTime: 1_700_000_000_000,
               deploymentType: "preview",
               reference: "preview/pr-123",
+              region: "aws-us-east-1",
               isDefault: false,
               deploymentUrl: "https://quick-fox-456.convex.cloud",
               expiresAt: null,
+              class: "default",
+              kind: "cloud",
             },
           ]),
           { status: 200 },
@@ -407,11 +474,15 @@ describe("ConvexManagementApi", () => {
       id: 100,
       projectId: 42,
       name: "quick-fox-456",
+      createTime: 1_700_000_000_000,
       deploymentType: "preview",
       reference: "preview/my-stack-backend",
+      region: "aws-us-east-1",
       isDefault: false,
       deploymentUrl: "https://quick-fox-456.convex.cloud",
       expiresAt: null,
+      class: "default",
+      kind: "cloud",
     } as const;
     const fetchMock = vi.fn(
       async (input: string | URL | Request, init?: RequestInit) => {
@@ -449,10 +520,8 @@ describe("ConvexManagementApi", () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(fetchMock.mock.calls[1]![1]).toMatchObject({ method: "PATCH" });
-    expect(
-      JSON.parse(String((fetchMock.mock.calls[1]![1] as RequestInit).body)),
-    ).toEqual({ expiresAt });
+    expect(requestMethod(fetchMock.mock.calls[1]!)).toBe("PATCH");
+    expect(await requestBody(fetchMock.mock.calls[1]!)).toEqual({ expiresAt });
     expect(String(fetchMock.mock.calls[2]![0])).toBe(
       "https://api.example.test/v1/deployments/quick-fox-456/delete",
     );
@@ -522,10 +591,10 @@ describe("ConvexManagementApi", () => {
       "https://api.example.test/v1/deployments/kind-otter-123/create_deploy_key",
     );
     const createInit = create[1] as RequestInit;
-    expect(createInit.headers).toMatchObject({
-      Authorization: "Bearer team:access|secret",
-    });
-    expect(JSON.parse(String(createInit.body))).toMatchObject({
+    expect((createInit.headers as Record<string, string>).authorization).toBe(
+      "Bearer team:access|secret",
+    );
+    expect(await requestBody(create)).toMatchObject({
       name: "alchemy-test",
       allowedActions: [
         "deployment:deploy",
@@ -534,8 +603,7 @@ describe("ConvexManagementApi", () => {
       ],
       expiresAt: expect.any(Number),
     });
-    const revokeInit = fetchMock.mock.calls[1]![1] as RequestInit;
-    expect(JSON.parse(String(revokeInit.body))).toEqual({
+    expect(await requestBody(fetchMock.mock.calls[1]!)).toEqual({
       id: "prod:kind-otter-123|temporary",
     });
   });
@@ -564,9 +632,10 @@ describe("ConvexManagementApi", () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(
-      String((fetchMock.mock.calls[0]![1] as RequestInit).body),
-    );
+    const body = (await requestBody(fetchMock.mock.calls[0]!)) as Record<
+      string,
+      unknown
+    >;
     expect(body).toMatchObject({ name: expect.stringMatching(/^alchemy-/) });
     expect(body).not.toHaveProperty("expiresAt");
     expect(body).not.toHaveProperty("allowedActions");

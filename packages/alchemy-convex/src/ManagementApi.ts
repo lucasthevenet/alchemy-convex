@@ -3,7 +3,27 @@ import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
+import * as FetchHttpClient from "effect/unstable/http/FetchHttpClient";
 import { randomUUID } from "node:crypto";
+import { Credentials as GeneratedCredentials } from "distilled-convex/Credentials";
+import {
+  createDeployKey,
+  createDeployment,
+  createProject,
+  deleteDeployKey,
+  deleteDeployment as deleteDeploymentOperation,
+  deleteProject as deleteProjectOperation,
+  getProjectById,
+  getTokenDetails,
+  listDeployments,
+  listProjects,
+  platformGetDeployment,
+  updateDeployment,
+  updateProject,
+  type GetProjectByIdOutput,
+  type PlatformGetDeploymentOutput,
+} from "distilled-convex/Operations";
+import { ConvexApiError } from "distilled-convex/Errors";
 import { Credentials } from "./Credentials.js";
 
 export interface DeploymentKeyLease {
@@ -104,25 +124,14 @@ export interface EnsuredDeployment {
   readonly managedDeployment: boolean;
 }
 
-interface ProjectResponse {
-  readonly id: number;
-  readonly name: string;
-  readonly slug: string;
-  readonly teamId: number;
-  readonly teamSlug: string;
-  readonly prodDeploymentName: string | null;
-}
-
-interface DeploymentResponse {
-  readonly id: number;
-  readonly projectId: number;
-  readonly name: string;
+type ProjectResponse = GetProjectByIdOutput;
+type GeneratedCloudDeployment = Extract<
+  PlatformGetDeploymentOutput,
+  { readonly kind: "cloud" }
+>;
+type DeploymentResponse = Omit<GeneratedCloudDeployment, "deploymentType"> & {
   readonly deploymentType: ManagementDeploymentType;
-  readonly reference: string;
-  readonly isDefault: boolean;
-  readonly deploymentUrl: string;
-  readonly expiresAt: number | null;
-}
+};
 
 const toProjectMetadata = (project: ProjectResponse): ProjectMetadata => ({
   projectId: project.id,
@@ -130,7 +139,7 @@ const toProjectMetadata = (project: ProjectResponse): ProjectMetadata => ({
   slug: project.slug,
   teamId: project.teamId,
   teamSlug: project.teamSlug,
-  defaultProductionDeploymentName: project.prodDeploymentName,
+  defaultProductionDeploymentName: project.prodDeploymentName ?? null,
 });
 
 const toDeploymentMetadata = (
@@ -143,7 +152,7 @@ const toDeploymentMetadata = (
   reference: deployment.reference,
   isDefault: deployment.isDefault,
   url: deployment.deploymentUrl,
-  expiresAt: deployment.expiresAt,
+  expiresAt: deployment.expiresAt ?? null,
 });
 
 const ignoreNotFound = <A>(
@@ -200,19 +209,6 @@ export class ConvexManagementApi extends Context.Service<
   }
 >()("alchemy-convex/ConvexManagementApi") {}
 
-const responseMessage = async (response: Response): Promise<string> => {
-  const text = await response.text();
-  if (text.length === 0) return `HTTP ${response.status}`;
-  try {
-    const payload = JSON.parse(text) as Record<string, unknown>;
-    if (typeof payload.message === "string") return payload.message;
-    if (typeof payload.error === "string") return payload.error;
-  } catch {
-    // The response is not JSON; return its text below.
-  }
-  return text;
-};
-
 export const ConvexManagementApiLive = (
   options: ConvexManagementApiOptions = {},
 ) =>
@@ -227,73 +223,74 @@ export const ConvexManagementApiLive = (
         options.deployKeyTtlMs ?? 60 * 60 * 1000,
         30 * 60 * 1000 + 1_000,
       );
-
-      const request = <A>(
+      const generatedLayer = Layer.mergeAll(
+        FetchHttpClient.layer,
+        Layer.succeed(FetchHttpClient.Fetch, globalThis.fetch),
+        Layer.succeed(
+          GeneratedCredentials,
+          credentials.pipe(
+            Effect.map((resolved) => ({
+              accessToken: resolved.accessToken,
+              apiBaseUrl,
+            })),
+          ),
+        ),
+      );
+      const call = <A>(
         operation: string,
-        accessToken: Redacted.Redacted<string>,
-        method: "GET" | "POST" | "PATCH",
-        path: string,
-        body?: Record<string, unknown>,
+        effect: Effect.Effect<A, ConvexApiError, GeneratedCredentials>,
       ): Effect.Effect<A, ConvexManagementApiError> =>
-        Effect.tryPromise({
-          try: async () => {
-            const response = await fetch(`${apiBaseUrl}${path}`, {
-              method,
-              headers: {
-                Accept: "application/json",
-                Authorization: `Bearer ${Redacted.value(accessToken)}`,
-                "Content-Type": "application/json",
-              },
-              ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-            });
-            if (!response.ok) {
-              throw new ConvexManagementApiError({
+        effect.pipe(
+          Effect.provide(generatedLayer),
+          Effect.mapError(
+            (cause) =>
+              new ConvexManagementApiError({
                 operation,
-                message: await responseMessage(response),
-                status: response.status,
-              });
-            }
-            if (response.status === 204) return undefined as A;
-            const text = await response.text();
-            return (text.length === 0 ? undefined : JSON.parse(text)) as A;
-          },
-          catch: (cause) =>
-            cause instanceof ConvexManagementApiError
-              ? cause
-              : new ConvexManagementApiError({
-                  operation,
-                  message: `Convex Management API request failed: ${String(cause)}`,
-                  cause,
-                }),
-        });
-
-      const getTokenDetails = (accessToken: Redacted.Redacted<string>) =>
-        request<
-          | { readonly type: "teamToken"; readonly teamId: number }
-          | { readonly type: "projectToken"; readonly projectId: number }
-        >("get token details", accessToken, "GET", "/token_details");
+                message:
+                  cause instanceof ConvexApiError
+                    ? cause.message
+                    : `Convex Management API request failed: ${String(cause)}`,
+                ...(cause instanceof ConvexApiError
+                  ? { status: cause.status }
+                  : { cause }),
+              }),
+          ),
+        );
+      const cloudDeployment = (
+        operation: string,
+        deployment: PlatformGetDeploymentOutput,
+      ): Effect.Effect<DeploymentResponse, ConvexManagementApiError> =>
+        deployment.kind === "cloud" && deployment.deploymentType !== "custom"
+          ? Effect.succeed(deployment as DeploymentResponse)
+          : Effect.fail(
+              new ConvexManagementApiError({
+                operation,
+                message:
+                  deployment.kind === "local"
+                    ? `Convex returned local deployment ${deployment.name} where a cloud deployment was required.`
+                    : `Convex returned unsupported custom deployment ${deployment.name}.`,
+              }),
+            );
 
       return ConvexManagementApi.of({
         findProject: (input) =>
           Effect.gen(function* () {
-            const resolved = yield* credentials;
-            const tokenDetails = yield* getTokenDetails(resolved.accessToken);
+            const tokenDetails = yield* call(
+              "get token details",
+              getTokenDetails({}),
+            );
             let projectId: number | undefined;
 
             if (tokenDetails.type === "projectToken") {
               projectId = tokenDetails.projectId;
             } else {
-              const projects = yield* request<{
-                readonly items: Array<{
-                  readonly id: number;
-                  readonly name: string;
-                  readonly slug: string;
-                }>;
-              }>(
+              const projects = yield* call(
                 "list projects",
-                resolved.accessToken,
-                "GET",
-                `/teams/${encodeURIComponent(String(tokenDetails.teamId))}/projects?limit=100&q=${encodeURIComponent(input.name)}`,
+                listProjects({
+                  team_id: tokenDetails.teamId,
+                  limit: 100,
+                  q: input.name,
+                }),
               );
               projectId = projects.items.find(
                 (project) =>
@@ -303,12 +300,7 @@ export const ConvexManagementApiLive = (
 
             if (projectId === undefined) return undefined;
             const project = yield* ignoreNotFound(
-              request<ProjectResponse>(
-                "get project",
-                resolved.accessToken,
-                "GET",
-                `/projects/${encodeURIComponent(String(projectId))}`,
-              ),
+              call("get project", getProjectById({ project_id: projectId })),
             );
             return project === undefined
               ? undefined
@@ -316,8 +308,10 @@ export const ConvexManagementApiLive = (
           }),
         ensureProject: (input) =>
           Effect.gen(function* () {
-            const resolved = yield* credentials;
-            const tokenDetails = yield* getTokenDetails(resolved.accessToken);
+            const tokenDetails = yield* call(
+              "get token details",
+              getTokenDetails({}),
+            );
 
             let projectId = input.projectId;
             let createdProject = false;
@@ -344,17 +338,13 @@ export const ConvexManagementApiLive = (
                     "A team-scoped access token or explicit teamId is required to create a Convex project.",
                 });
               }
-              const projects = yield* request<{
-                readonly items: Array<{
-                  readonly id: number;
-                  readonly name: string;
-                  readonly slug: string;
-                }>;
-              }>(
+              const projects = yield* call(
                 "list projects",
-                resolved.accessToken,
-                "GET",
-                `/teams/${encodeURIComponent(String(teamId))}/projects?limit=100&q=${encodeURIComponent(input.name)}`,
+                listProjects({
+                  team_id: teamId,
+                  limit: 100,
+                  q: input.name,
+                }),
               );
               const existing = projects.items.find(
                 (project) =>
@@ -363,16 +353,13 @@ export const ConvexManagementApiLive = (
               if (existing !== undefined) {
                 projectId = existing.id;
               } else {
-                const created = yield* request<{
-                  readonly id: number;
-                  readonly slug: string;
-                  readonly deploymentName: string | null;
-                }>(
+                const created = yield* call(
                   "create project",
-                  resolved.accessToken,
-                  "POST",
-                  `/teams/${encodeURIComponent(String(teamId))}/create_project`,
-                  { projectName: input.name, deploymentType: "prod" },
+                  createProject({
+                    team_id: teamId,
+                    projectName: input.name,
+                    deploymentType: "prod",
+                  }),
                 );
                 projectId = created.id;
                 createdDeploymentName = created.deploymentName ?? undefined;
@@ -380,19 +367,17 @@ export const ConvexManagementApiLive = (
               }
             }
 
-            let project = yield* request<ProjectResponse>(
+            let project = yield* call(
               "get project",
-              resolved.accessToken,
-              "GET",
-              `/projects/${encodeURIComponent(String(projectId))}`,
+              getProjectById({ project_id: projectId }),
             );
             if (managedProject && project.name !== input.name) {
-              project = yield* request<ProjectResponse>(
+              project = yield* call(
                 "rename project",
-                resolved.accessToken,
-                "PATCH",
-                `/projects/${encodeURIComponent(String(project.id))}`,
-                { name: input.name },
+                updateProject({
+                  project_id: project.id,
+                  name: input.name,
+                }),
               );
             }
 
@@ -400,15 +385,17 @@ export const ConvexManagementApiLive = (
               project.prodDeploymentName ?? createdDeploymentName;
             let createdDeployment = createdDeploymentName !== undefined;
             if (deploymentName === undefined) {
-              const deployment = yield* request<{
-                readonly kind: "cloud";
-                readonly name: string;
-              }>(
+              const created = yield* call(
                 "create production deployment",
-                resolved.accessToken,
-                "POST",
-                `/projects/${encodeURIComponent(String(project.id))}/create_deployment`,
-                { type: "prod", isDefault: true },
+                createDeployment({
+                  project_id: project.id,
+                  type: "prod",
+                  isDefault: true,
+                }),
+              );
+              const deployment = yield* cloudDeployment(
+                "create production deployment",
+                created,
               );
               deploymentName = deployment.name;
               createdDeployment = true;
@@ -428,7 +415,6 @@ export const ConvexManagementApiLive = (
           }),
         findDeployment: (input) =>
           Effect.gen(function* () {
-            const resolved = yield* credentials;
             let deployment: DeploymentResponse | undefined;
 
             if (
@@ -436,19 +422,29 @@ export const ConvexManagementApiLive = (
               input.defaultProductionDeploymentName !== undefined
             ) {
               deployment = yield* ignoreNotFound(
-                request<DeploymentResponse>(
+                call(
                   "get deployment",
-                  resolved.accessToken,
-                  "GET",
-                  `/deployments/${encodeURIComponent(input.defaultProductionDeploymentName)}`,
+                  platformGetDeployment({
+                    deployment_name: input.defaultProductionDeploymentName,
+                  }),
+                ).pipe(
+                  Effect.flatMap((candidate) =>
+                    cloudDeployment("get deployment", candidate),
+                  ),
                 ),
               );
             } else {
-              const deployments = yield* request<DeploymentResponse[]>(
+              const candidates = yield* call(
                 "list deployments",
-                resolved.accessToken,
-                "GET",
-                `/projects/${encodeURIComponent(String(input.projectId))}/list_deployments?deploymentType=${encodeURIComponent(input.type)}`,
+                listDeployments({
+                  project_id: input.projectId,
+                  deploymentType: input.type,
+                }),
+              );
+              const deployments = candidates.filter(
+                (candidate): candidate is DeploymentResponse =>
+                  candidate.kind === "cloud" &&
+                  candidate.deploymentType !== "custom",
               );
               deployment =
                 input.type === "prod"
@@ -468,13 +464,14 @@ export const ConvexManagementApiLive = (
           }),
         ensureDeployment: (input) =>
           Effect.gen(function* () {
-            const resolved = yield* credentials;
             const getDeployment = (name: string) =>
-              request<DeploymentResponse>(
+              call(
                 "get deployment",
-                resolved.accessToken,
-                "GET",
-                `/deployments/${encodeURIComponent(name)}`,
+                platformGetDeployment({ deployment_name: name }),
+              ).pipe(
+                Effect.flatMap((candidate) =>
+                  cloudDeployment("get deployment", candidate),
+                ),
               );
 
             let deployment: DeploymentResponse;
@@ -484,11 +481,11 @@ export const ConvexManagementApiLive = (
             const cleanupFailedCreate = (candidate: DeploymentResponse) =>
               createdDeployment
                 ? ignoreNotFound(
-                    request<void>(
+                    call(
                       "clean up invalid deployment",
-                      resolved.accessToken,
-                      "POST",
-                      `/deployments/${encodeURIComponent(candidate.name)}/delete`,
+                      deleteDeploymentOperation({
+                        deployment_name: candidate.name,
+                      }),
                     ),
                   ).pipe(Effect.asVoid)
                 : Effect.void;
@@ -512,11 +509,17 @@ export const ConvexManagementApiLive = (
 
               managedDeployment = true;
 
-              const deployments = yield* request<DeploymentResponse[]>(
+              const candidates = yield* call(
                 "list deployments",
-                resolved.accessToken,
-                "GET",
-                `/projects/${encodeURIComponent(String(input.projectId))}/list_deployments?deploymentType=${encodeURIComponent(input.type)}`,
+                listDeployments({
+                  project_id: input.projectId,
+                  deploymentType: input.type,
+                }),
+              );
+              const deployments = candidates.filter(
+                (candidate): candidate is DeploymentResponse =>
+                  candidate.kind === "cloud" &&
+                  candidate.deploymentType !== "custom",
               );
               const existing = deployments.find(
                 (candidate) => candidate.reference === input.reference,
@@ -529,12 +532,10 @@ export const ConvexManagementApiLive = (
                     "Adopt it explicitly with --adopt or adopt().",
                 });
               } else {
-                deployment = yield* request<DeploymentResponse>(
+                const created = yield* call(
                   "create deployment",
-                  resolved.accessToken,
-                  "POST",
-                  `/projects/${encodeURIComponent(String(input.projectId))}/create_deployment`,
-                  {
+                  createDeployment({
+                    project_id: input.projectId,
                     type: input.type,
                     reference: deploymentCreateReference(
                       input.type,
@@ -544,7 +545,11 @@ export const ConvexManagementApiLive = (
                     ...(input.expiresAt === undefined
                       ? {}
                       : { expiresAt: input.expiresAt }),
-                  },
+                  }),
+                );
+                deployment = yield* cloudDeployment(
+                  "create deployment",
+                  created,
                 );
                 createdDeployment = true;
               }
@@ -578,13 +583,14 @@ export const ConvexManagementApiLive = (
               input.expiresAt !== undefined &&
               deployment.expiresAt !== input.expiresAt
             ) {
-              deployment = yield* request<DeploymentResponse>(
+              yield* call(
                 "update deployment expiration",
-                resolved.accessToken,
-                "PATCH",
-                `/deployments/${encodeURIComponent(deployment.name)}`,
-                { expiresAt: input.expiresAt },
+                updateDeployment({
+                  deployment_name: deployment.name,
+                  expiresAt: input.expiresAt,
+                }),
               );
+              deployment = { ...deployment, expiresAt: input.expiresAt };
             }
 
             return {
@@ -595,48 +601,35 @@ export const ConvexManagementApiLive = (
               reference: deployment.reference,
               isDefault: deployment.isDefault,
               url: deployment.deploymentUrl,
-              expiresAt: deployment.expiresAt,
+              expiresAt: deployment.expiresAt ?? null,
               createdDeployment,
               managedDeployment,
             };
           }),
         deleteProject: (projectId) =>
-          Effect.gen(function* () {
-            const resolved = yield* credentials;
-            yield* ignoreNotFound(
-              request<void>(
-                "delete project",
-                resolved.accessToken,
-                "POST",
-                `/projects/${encodeURIComponent(String(projectId))}/delete`,
-              ),
-            );
-          }),
+          ignoreNotFound(
+            call(
+              "delete project",
+              deleteProjectOperation({ project_id: projectId }),
+            ),
+          ).pipe(Effect.asVoid),
         deleteDeployment: (deploymentName) =>
-          Effect.gen(function* () {
-            const resolved = yield* credentials;
-            yield* ignoreNotFound(
-              request<void>(
-                "delete deployment",
-                resolved.accessToken,
-                "POST",
-                `/deployments/${encodeURIComponent(deploymentName)}/delete`,
-              ),
-            );
-          }),
+          ignoreNotFound(
+            call(
+              "delete deployment",
+              deleteDeploymentOperation({ deployment_name: deploymentName }),
+            ),
+          ).pipe(Effect.asVoid),
         leaseDeploymentKey: (input) =>
           Effect.gen(function* () {
             const resolved = yield* credentials;
-            const deploymentName = encodeURIComponent(input.deploymentName);
             const keyName =
               input.keyName ??
               `alchemy-${Date.now()}-${randomUUID().slice(0, 8)}`;
-            const response = yield* request<{ deployKey?: unknown }>(
+            const response = yield* call(
               "create deploy key",
-              resolved.accessToken,
-              "POST",
-              `/deployments/${deploymentName}/create_deploy_key`,
-              {
+              createDeployKey({
+                deployment_name: input.deploymentName,
                 name: keyName,
                 ...(resolved.type === "accessToken"
                   ? {
@@ -648,26 +641,19 @@ export const ConvexManagementApiLive = (
                       expiresAt: Date.now() + ttlMs,
                     }
                   : {}),
-              },
+              }),
             );
-            if (typeof response.deployKey !== "string") {
-              return yield* new ConvexManagementApiError({
-                operation: "create deploy key",
-                message:
-                  "Convex Management API response did not include deployKey.",
-              });
-            }
 
-            const deployKey = Redacted.make(response.deployKey);
+            const deployKey = response.deployKey;
             const release =
               resolved.type === "oauth"
                 ? Effect.void
-                : request<void>(
+                : call(
                     "delete deploy key",
-                    resolved.accessToken,
-                    "POST",
-                    `/deployments/${deploymentName}/delete_deploy_key`,
-                    { id: response.deployKey },
+                    deleteDeployKey({
+                      deployment_name: input.deploymentName,
+                      id: Redacted.value(response.deployKey),
+                    }),
                   );
             return { deployKey, release };
           }),

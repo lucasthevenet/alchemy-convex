@@ -1,0 +1,53 @@
+{
+  "description": "Supply integer schemas omitted from team ID path parameters",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/paths/~1teams~1{team_id}~1cancel_team_member_invite/post/parameters/0/schema",
+      "value": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/paths/~1teams~1{team_id}~1invite_team_member/post/parameters/0/schema",
+      "value": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/paths/~1teams~1{team_id}~1list_deployment_classes/get/parameters/0/schema",
+      "value": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/paths/~1teams~1{team_id}~1list_deployment_regions/get/parameters/0/schema",
+      "value": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/paths/~1teams~1{team_id}~1list_members/get/parameters/0/schema",
+      "value": {
+        "type": "integer",
+        "format": "int64"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/paths/~1teams~1{team_id}~1list_pending_invites/get/parameters/0/schema",
+      "value": {
+        "type": "integer",
+        "format": "int64"
+      }
+    }
+  ]
+}
