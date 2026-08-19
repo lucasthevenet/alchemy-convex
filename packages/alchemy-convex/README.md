@@ -254,22 +254,32 @@ You can also deploy with the `--adopt` CLI flag.
 
 ## Removal Behavior
 
-Destroying a `Convex.Deployment` deletes that deployment, including its data
-and files. Destroying a `Convex.Project` deletes the project and cascades to all
-of its deployments. Alchemy destroys dependencies first, so deployments are
-deleted before their parent project.
+Convex projects and production deployments are retained by default when the
+Alchemy stack is destroyed. This protects the production deployment, including
+its data and files, from being deleted by ordinary stack cleanup. Development
+and preview deployments are still deleted by default.
 
-Use `retain()` when a remote resource should survive stack removal:
+To intentionally delete a project and all of its deployments, opt the project
+into the `destroy` removal policy. Convex deletes the production deployment as
+part of deleting its parent project:
+
+```ts
+import { destroy } from "alchemy/RemovalPolicy";
+
+const project = yield* Convex.Project("Backend", {
+  rootDir: "./apps/backend",
+}).pipe(destroy());
+```
+
+Use `retain()` when a development or preview deployment should also survive
+stack removal:
 
 ```ts
 import { retain } from "alchemy/RemovalPolicy";
 
-const project = yield* Convex.Project("Backend", {
-  rootDir: "./apps/backend",
-}).pipe(retain());
-
-const deployment = yield* Convex.Deployment("BackendDeployment", {
+const deployment = yield* Convex.Deployment("Preview", {
   project,
+  reference: "preview/pr-123",
 }).pipe(retain());
 ```
 

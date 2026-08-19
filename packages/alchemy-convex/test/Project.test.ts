@@ -1,7 +1,7 @@
 import { expect } from "@effect/vitest";
 import * as Output from "alchemy/Output";
 import { adopt } from "alchemy/AdoptPolicy";
-import { retain } from "alchemy/RemovalPolicy";
+import { destroy, retain } from "alchemy/RemovalPolicy";
 import * as Test from "alchemy/Test/Vitest";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -331,19 +331,56 @@ test.provider("infers development and preview kinds from references", (stack) =>
   }),
 );
 
-test.provider("destroys deployments before their parent project", (stack) =>
+test.provider(
+  "retains projects and production deployments by default",
+  (stack) =>
+    Effect.gen(function* () {
+      yield* stack.deploy(
+        Effect.gen(function* () {
+          const project = yield* Project("Backend", {
+            rootDir: "test/fixtures/project",
+          });
+          return yield* Deployment("BackendDeployment", { project });
+        }),
+      );
+
+      yield* stack.destroy();
+      expect(deletions).toEqual([]);
+    }),
+);
+
+test.provider("destroys non-production deployments by default", (stack) =>
   Effect.gen(function* () {
     yield* stack.deploy(
       Effect.gen(function* () {
         const project = yield* Project("Backend", {
           rootDir: "test/fixtures/project",
         });
+        return yield* Deployment("PreviewDeployment", {
+          project,
+          reference: "preview/pr-123",
+        });
+      }),
+    );
+
+    yield* stack.destroy();
+    expect(deletions).toEqual(["deployment:quick-fox-456"]);
+  }),
+);
+
+test.provider("allows explicitly destroying a project", (stack) =>
+  Effect.gen(function* () {
+    yield* stack.deploy(
+      Effect.gen(function* () {
+        const project = yield* Project("Backend", {
+          rootDir: "test/fixtures/project",
+        }).pipe(destroy());
         return yield* Deployment("BackendDeployment", { project });
       }),
     );
 
     yield* stack.destroy();
-    expect(deletions).toEqual(["deployment:kind-otter-123", "project:42"]);
+    expect(deletions).toEqual(["project:42"]);
   }),
 );
 

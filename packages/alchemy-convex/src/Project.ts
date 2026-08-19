@@ -47,7 +47,9 @@ export interface Project extends Resource<
 > {}
 
 /** A Convex project. Deploy code with a child {@link Deployment}. */
-export const Project = Resource<Project>(ProjectTypeId);
+export const Project = Resource<Project>(ProjectTypeId, {
+  defaultRemovalPolicy: "retain",
+});
 
 const projectName = (
   id: string,

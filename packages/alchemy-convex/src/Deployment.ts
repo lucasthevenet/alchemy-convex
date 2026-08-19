@@ -284,6 +284,12 @@ export const DeploymentProvider = () =>
           };
         }),
         delete: Effect.fn(function* ({ output, session }) {
+          if (output.type === "production" || output.isDefault) {
+            yield* session.note(
+              `Retained Convex production deployment ${output.name}.`,
+            );
+            return;
+          }
           yield* management.deleteDeployment(output.name);
           yield* session.note(`Deleted Convex deployment ${output.name}.`);
         }),
