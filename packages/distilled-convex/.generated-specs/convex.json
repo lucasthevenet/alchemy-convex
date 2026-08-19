@@ -1,0 +1,6152 @@
+{
+  "smithy": "2.0",
+  "metadata": {
+    "suppressions": [
+      {
+        "id": "HttpUriConflict",
+        "namespace": "*"
+      },
+      {
+        "id": "HttpMethodSemantics",
+        "namespace": "*"
+      },
+      {
+        "id": "UnreferencedShape",
+        "namespace": "*"
+      }
+    ]
+  },
+  "shapes": {
+    "dev.convex.api#CreateDeploymentType": {
+      "type": "enum",
+      "members": {
+        "DEV": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "dev"
+          }
+        },
+        "PROD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "prod"
+          }
+        },
+        "PREVIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "preview"
+          }
+        },
+        "CUSTOM": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "custom"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#RegionName": {
+      "type": "enum",
+      "members": {
+        "AWS_US_EAST_1": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "aws-us-east-1"
+          }
+        },
+        "AWS_EU_WEST_1": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "aws-eu-west-1"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateProjectRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "projectName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The full name of the project as it will appear in the dashboard. Spaces\nand punctuations allowed.",
+            "smithy.api#required": {}
+          }
+        },
+        "deploymentType": {
+          "target": "dev.convex.api#CreateDeploymentType",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "deploymentClass": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "When creating a deployment, the class to use for the deployment.\nIf not provided, the default deployment class for your team will be\nused.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "deploymentRegion": {
+          "target": "dev.convex.api#RegionName",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformCreateProjectResponse": {
+      "type": "structure",
+      "members": {
+        "projectId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Deprecated alias for `id`, kept for backwards compatibility.",
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The shortened version of the project name used in Convex Dashboard URLs.",
+            "smithy.api#required": {}
+          }
+        },
+        "deploymentName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The readable identifier for this deployment, something like\nplayful-otter-123. Only present when a deployment was requested.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "deploymentUrl": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Deployment cloud URL, where this deployment lives. Only present when a\ndeployment was requested.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateProject": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreateProjectRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformCreateProjectResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/create_project",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create project\n\nCreate a new project on a team, optionally provisioning a dev or prod\ndeployment."
+      }
+    },
+    "dev.convex.api#GetProjectByIdRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#ProjectResponse": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The full project name, including spaces and punctuation.",
+            "smithy.api#required": {}
+          }
+        },
+        "slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "This shortened version of the name used in Convex Dashboard URLs.",
+            "smithy.api#required": {}
+          }
+        },
+        "teamId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "teamSlug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The slug of the team that owns this project.",
+            "smithy.api#required": {}
+          }
+        },
+        "createTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds.",
+            "smithy.api#required": {}
+          }
+        },
+        "prodDeploymentName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The name of the default production deployment for this project, if one\nexists (e.g. \"happy-otter-123\").",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "devDeploymentName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The name of the requesting member's default development deployment for\nthis project, if one exists (an active local deployment or default\ncloud dev deployment).",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#GetProjectById": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#GetProjectByIdRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ProjectResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/projects/{project_id}",
+          "code": 200
+        },
+        "smithy.api#documentation": "Get project by ID\n\nGet a project by its ID."
+      }
+    },
+    "dev.convex.api#UpdateProjectRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#UpdateProject": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#UpdateProjectRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ProjectResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PATCH",
+          "uri": "/projects/{project_id}",
+          "code": 200
+        },
+        "smithy.api#documentation": "Update project\n\nUpdate a project's name and/or slug. Returns the updated project."
+      }
+    },
+    "dev.convex.api#ListProjectsRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "cursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "cursor",
+            "smithy.api#documentation": "Cursor for pagination"
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "limit",
+            "smithy.api#documentation": "Maximum number of projects to return (1-100, defaults to 100)"
+          }
+        },
+        "q": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "q",
+            "smithy.api#documentation": "Search query to filter projects by name or slug (case-insensitive)"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformPaginatedProjectsResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#PlatformPaginatedProjectsResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "pagination": {
+          "target": "dev.convex.api#PaginationMetadata",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformPaginatedProjectsResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#ProjectResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PaginationMetadata": {
+      "type": "structure",
+      "members": {
+        "hasMore": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextCursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListProjects": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListProjectsRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformPaginatedProjectsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/projects",
+          "code": 200
+        },
+        "smithy.api#documentation": "List projects\n\nList a page of projects for a team, ordered by descending project ID. Pass\n`limit` to set the page size and the `nextCursor` from the previous response\nas `cursor` to fetch the next page.",
+        "smithy.api#paginated": {
+          "inputToken": "cursor",
+          "outputToken": "pagination.nextCursor",
+          "items": "items",
+          "mode": "cursor"
+        }
+      }
+    },
+    "dev.convex.api#DeploymentType": {
+      "type": "enum",
+      "members": {
+        "DEV": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "dev"
+          }
+        },
+        "PROD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "prod"
+          }
+        },
+        "PREVIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "preview"
+          }
+        },
+        "CUSTOM": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "custom"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentsRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "includeLocal": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "includeLocal",
+            "smithy.api#documentation": "If true, include local deployments in the response (filtered to only\nshow local deployments created by the requesting team member)."
+          }
+        },
+        "isDefault": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "isDefault",
+            "smithy.api#documentation": "If true, only include default deployments. If false, only include\nnon-default deployments."
+          }
+        },
+        "deploymentType": {
+          "target": "dev.convex.api#DeploymentType",
+          "traits": {
+            "smithy.api#httpQuery": "deploymentType",
+            "smithy.api#documentation": "Only include deployments of the given deployment type."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformDeploymentResponse": {
+      "type": "union",
+      "members": {
+        "Case0": {
+          "target": "dev.convex.api#PlatformDeploymentResponseCase0"
+        },
+        "Case1": {
+          "target": "dev.convex.api#PlatformDeploymentResponseCase1"
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformDeploymentResponseCase0Kind": {
+      "type": "enum",
+      "members": {
+        "CLOUD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "cloud"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformDeploymentResponseCase0": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The readable identifier for this deployment, something like\nplayful-otter-123.",
+            "smithy.api#required": {}
+          }
+        },
+        "createTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this deployment was created.",
+            "smithy.api#required": {}
+          }
+        },
+        "lastDeployTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds of the last deploy to this deployment, if\nany.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "deploymentType": {
+          "target": "dev.convex.api#DeploymentType",
+          "traits": {
+            "smithy.api#documentation": "The type of this deployment.",
+            "smithy.api#required": {}
+          }
+        },
+        "projectId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "The project this deployment belongs to.",
+            "smithy.api#required": {}
+          }
+        },
+        "creator": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "previewIdentifier": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "region": {
+          "target": "dev.convex.api#RegionName",
+          "traits": {
+            "smithy.api#documentation": "The region where this deployment is hosted.",
+            "smithy.api#required": {}
+          }
+        },
+        "isDefault": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "For prod deployments, whether they are the default prod deployment\nof the project. For dev deployments, whether they are the default\ndev deployment for the member that created it.\nFor other deployments, set to false.",
+            "smithy.api#required": {}
+          }
+        },
+        "reference": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "An identifier that uniquely identifies this deployment within the\nproject.",
+            "smithy.api#required": {}
+          }
+        },
+        "dashboardEditConfirmation": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "Controls whether the dashboard requires a confirmation before\nallowing edits during a browser session for this deployment.\nIf not set, defaults to true for prod deployments and false\nfor dev and preview deployments.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "deploymentUrl": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The full backend URL for this deployment (e.g. \"https://joyful-capybara-123.convex.cloud\" or \"https://calm-cow-456.eu-west-1.convex.cloud\"). This is always a `.convex.cloud` URL, even when the deployment is using custom domains. To get the canonical URL, use [`/get_canonical_urls`](https://docs.convex.dev/deployment-api/get-canonical-urls).",
+            "smithy.api#required": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this deployment will be\ndeleted. Preview deployments have this set by default unless\noverridden.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "class": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The deployment class for this deployment.",
+            "smithy.api#required": {}
+          }
+        },
+        "sendLogsToClient": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "Whether to send function logs to the client. If `null`, the\ndeployment-type default is used (true for dev/preview, false for\nprod).",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "kind": {
+          "target": "dev.convex.api#PlatformDeploymentResponseCase0Kind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformDeploymentResponseCase1Kind": {
+      "type": "enum",
+      "members": {
+        "LOCAL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "local"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformDeploymentResponseCase1": {
+      "type": "structure",
+      "members": {
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The readable identifier for this deployment.",
+            "smithy.api#required": {}
+          }
+        },
+        "createTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this deployment was created.",
+            "smithy.api#required": {}
+          }
+        },
+        "deploymentType": {
+          "target": "dev.convex.api#DeploymentType",
+          "traits": {
+            "smithy.api#documentation": "Whether this is a \"dev\" development deployment or \"prod\" production\ndeployment. Note that this will always be \"dev\" for local\ndeployments.",
+            "smithy.api#required": {}
+          }
+        },
+        "projectId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "The project this deployment belongs to.",
+            "smithy.api#required": {}
+          }
+        },
+        "creator": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "The member who created this deployment.",
+            "smithy.api#required": {}
+          }
+        },
+        "previewIdentifier": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "port": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "The port where this local deployment is running.",
+            "smithy.api#required": {}
+          }
+        },
+        "deviceName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The device name where this local deployment is running.",
+            "smithy.api#required": {}
+          }
+        },
+        "isActive": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "Whether this local deployment is currently active.",
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "dev.convex.api#PlatformDeploymentResponseCase1Kind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentsResponseBodyList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PlatformDeploymentResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentsResponse": {
+      "type": "structure",
+      "members": {
+        "body": {
+          "target": "dev.convex.api#ListDeploymentsResponseBodyList",
+          "traits": {
+            "com.distilled.openapi#rawResponse": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      }
+    },
+    "dev.convex.api#ListDeployments": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListDeploymentsRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListDeploymentsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/projects/{project_id}/list_deployments",
+          "code": 200
+        },
+        "smithy.api#documentation": "List deployments\n\nList deployments for a projects."
+      }
+    },
+    "dev.convex.api#GetDeploymentInProjectByProjectIdRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "reference": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "reference",
+            "smithy.api#documentation": "The reference of the deployment to retrieve."
+          }
+        },
+        "defaultProd": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "defaultProd",
+            "smithy.api#documentation": "If true, retrieve the default production deployment."
+          }
+        },
+        "defaultDev": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "defaultDev",
+            "smithy.api#documentation": "If true, retrieve the default dev deployment for the calling user."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#GetDeploymentInProjectByProjectIdResponse": {
+      "type": "structure",
+      "members": {
+        "body": {
+          "target": "dev.convex.api#PlatformDeploymentResponse",
+          "traits": {
+            "com.distilled.openapi#rawResponse": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      }
+    },
+    "dev.convex.api#GetDeploymentInProjectByProjectId": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#GetDeploymentInProjectByProjectIdRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#GetDeploymentInProjectByProjectIdResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/projects/{project_id}/deployment",
+          "code": 200
+        },
+        "smithy.api#documentation": "Get deployment in project by id\n\nGet a deployment within a project by reference, default production\ndeployment, or default dev deployment for the calling user."
+      }
+    },
+    "dev.convex.api#GetDeploymentInProjectByProjectSlugRequest": {
+      "type": "structure",
+      "members": {
+        "team_id_or_slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID or slug"
+          }
+        },
+        "project_slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project slug"
+          }
+        },
+        "reference": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "reference",
+            "smithy.api#documentation": "The reference of the deployment to retrieve."
+          }
+        },
+        "defaultProd": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "defaultProd",
+            "smithy.api#documentation": "If true, retrieve the default production deployment."
+          }
+        },
+        "defaultDev": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "defaultDev",
+            "smithy.api#documentation": "If true, retrieve the default dev deployment for the calling user."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#GetDeploymentInProjectByProjectSlugResponse": {
+      "type": "structure",
+      "members": {
+        "body": {
+          "target": "dev.convex.api#PlatformDeploymentResponse",
+          "traits": {
+            "com.distilled.openapi#rawResponse": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      }
+    },
+    "dev.convex.api#GetDeploymentInProjectByProjectSlug": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#GetDeploymentInProjectByProjectSlugRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#GetDeploymentInProjectByProjectSlugResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id_or_slug}/projects/{project_slug}/deployment",
+          "code": 200
+        },
+        "smithy.api#documentation": "Get deployment in project by slug\n\nGet a deployment within a project identified by team and project slug,\nby reference, default production deployment, or default dev deployment\nfor the calling user."
+      }
+    },
+    "dev.convex.api#DeleteProjectRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeleteProject": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeleteProjectRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/projects/{project_id}/delete",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete project\n\nDelete a project. Deletes all deployments in the project as well."
+      }
+    },
+    "dev.convex.api#GetProjectBySlugRequest": {
+      "type": "structure",
+      "members": {
+        "team_id_or_slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID or slug"
+          }
+        },
+        "project_slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project slug"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#GetProjectBySlug": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#GetProjectBySlugRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ProjectResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id_or_slug}/projects/{project_slug}",
+          "code": 200
+        },
+        "smithy.api#documentation": "Get project by slug\n\nGet a project by its slug."
+      }
+    },
+    "dev.convex.api#CreateDeploymentRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "type": {
+          "target": "dev.convex.api#CreateDeploymentType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "class": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The class to use for this deployment. If not provided, the default\ndeployment class for your team will be used.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "region": {
+          "target": "dev.convex.api#RegionName",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "reference": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "An identifier that uniquely identifies this deployment within the\nproject. By providing a reference, you can create multiple dev and prod\ndeployments in the project. If you don’t provide a reference, the\nendpoint will create the default production deployment for the project,\nor the default development deployment for the member that creates it\n(i.e. the deployment used by default when running `npx convex deploy`\nor `npx convex dev` respectively). When not providing a reference,\na reference will be automatically generated.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "isDefault": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "When creating a prod deployment, whether the deployment is the default\nproduction deployment for the project (i.e. the one used by default\nwhen running `npx convex deploy`).\nWhen creating a dev deployment, whether the deployment is the default\ndevelopment deployment for the member that creates it (i.e. the one used\nby default when running `npx convex dev`).\nThis option can’t be set on other types of deployments.\nIf not provided, defaults to `true` when creating a dev or prod\ndeployment without providing a reference (and defaults to `false`\notherwise).",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this deployment will be deleted.\nPreview deployments have this set by default unless overridden.\nMust be at least 30 minutes in the future and cannot exceed the\nteam’s preview deployment retention days entitlement from now.\nSet to `null` to clear the expiration.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#CreateDeploymentResponse": {
+      "type": "structure",
+      "members": {
+        "body": {
+          "target": "dev.convex.api#PlatformDeploymentResponse",
+          "traits": {
+            "com.distilled.openapi#rawResponse": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      }
+    },
+    "dev.convex.api#CreateDeployment": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreateDeploymentRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#CreateDeploymentResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/projects/{project_id}/create_deployment",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create deployment\n\nCreate a new deployment for a project."
+      }
+    },
+    "dev.convex.api#DeleteDeploymentRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment Name"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeleteDeployment": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeleteDeploymentRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/deployments/{deployment_name}/delete",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete deployment\n\nDelete a deployment. This will delete all data and files in the deployment,\nso we recommend creating and downloading a backup before calling this\nendpoint. This does not delete the project itself."
+      }
+    },
+    "dev.convex.api#PlatformGetDeploymentRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment Name"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformGetDeploymentResponse": {
+      "type": "structure",
+      "members": {
+        "body": {
+          "target": "dev.convex.api#PlatformDeploymentResponse",
+          "traits": {
+            "com.distilled.openapi#rawResponse": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      }
+    },
+    "dev.convex.api#PlatformGetDeployment": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#PlatformGetDeploymentRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformGetDeploymentResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/deployments/{deployment_name}",
+          "code": 200
+        },
+        "smithy.api#documentation": "Get deployment\n\nGet details about a cloud deployment."
+      }
+    },
+    "dev.convex.api#UpdateDeploymentRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment Name"
+          }
+        },
+        "reference": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The reference of the deployment. When provided, must match the following\nrules:\n  - be unique across deployment references in the project\n  - 3 to 100 characters (included)\n  - only lowercase letters, numbers, \"-\"\" and \"/\"\n  - not follow the deployment name format [a-z]+-[a-z]+-[0-9]+ (e.g.\n    \"happy-capybara-123\")\n  - not start with \"local-\"\"\n  - not be one of the following reserved keywords: \"prod\", \"dev\",\n    \"cloud\", \"local\", \"default\", \"name\", \"new\", \"existing\",\n    \"deployment\", \"preview\"",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "dashboardEditConfirmation": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "Controls whether the dashboard requires a confirmation before allowing\nedits during a browser session for this deployment. If set to `null`,\nthe setting is reset to the default behavior (true for prod deployments,\nfalse for dev and preview deployments). If set to `true` or `false`, the\nsetting is explicitly overridden.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this deployment will be deleted.\nPreview deployments have this set by default unless overridden.\nMust be at least 30 minutes in the future and cannot exceed the\nteam's preview deployment retention days entitlement from now.\nSet to `null` to clear the expiration.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "sendLogsToClient": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "Whether to send function logs to the client. If set to `null`, the\nsetting is reset to the deployment-type default (true for dev/preview,\nfalse for prod). If set to `true` or `false`, the setting is explicitly\noverridden.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "class": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The deployment class to move this deployment to (e.g. \"s16\", \"s256\").\nRequires the deployment class selection entitlement.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "isDefault": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#documentation": "For a prod deployment, whether the deployment is the default\nproduction deployment for the project (i.e. the one used by default\nwhen running `npx convex deploy`).\nFor a dev deployment, whether the deployment is the default\ndevelopment deployment for the member that created it (i.e. the one\nused by default when running `npx convex dev`).\nSetting this to `true` will fail on preview or custom deployments,\nor if there is already a matching default deployment in the project.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "deploymentType": {
+          "target": "dev.convex.api#DeploymentType",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#UpdateDeployment": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#UpdateDeploymentRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PATCH",
+          "uri": "/deployments/{deployment_name}",
+          "code": 200
+        },
+        "smithy.api#documentation": "Update deployment\n\nUpdates properties of an existing deployment. Only the fields provided in\nthe request body are modified; omitted fields are left unchanged."
+      }
+    },
+    "dev.convex.api#TransferDeploymentRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment Name"
+          }
+        },
+        "destinationProjectId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#TransferDeployment": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#TransferDeploymentRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/deployments/{deployment_name}/transfer",
+          "code": 200
+        },
+        "smithy.api#documentation": "Transfer deployment\n\nTransfer a deployment from its current project to another project within the\nsame team. For production deployments, the caller must be a project admin on\nboth the source and destination projects. For other deployment types, any\nteam member can transfer deployments they created, or project admins can\ntransfer any deployment."
+      }
+    },
+    "dev.convex.api#ListDeploymentClassesRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#ListDeploymentClassesResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#ListDeploymentClassesResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#DeploymentClassMetadata": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "dev.convex.api#DeploymentClass",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "available": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#DeploymentClass": {
+      "type": "enum",
+      "members": {
+        "S16": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "s16"
+          }
+        },
+        "S256": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "s256"
+          }
+        },
+        "D1024": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "d1024"
+          }
+        },
+        "D2048": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "d2048"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentClassesResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#DeploymentClassMetadata"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentClasses": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListDeploymentClassesRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListDeploymentClassesResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_deployment_classes",
+          "code": 200
+        },
+        "smithy.api#documentation": "List deployment classes\n\nLists the available deployment classes for a team."
+      }
+    },
+    "dev.convex.api#ListDeploymentRegionsRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#ListDeploymentRegionsResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#ListDeploymentRegionsResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#DeploymentRegionMetadata": {
+      "type": "structure",
+      "members": {
+        "name": {
+          "target": "dev.convex.api#RegionName",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "displayName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "available": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentRegionsResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#DeploymentRegionMetadata"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentRegions": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListDeploymentRegionsRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListDeploymentRegionsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_deployment_regions",
+          "code": 200
+        },
+        "smithy.api#documentation": "List deployment regions\n\nLists the available deployment regions for a team."
+      }
+    },
+    "dev.convex.api#ListDeploymentsForTeamRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "cursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "cursor",
+            "smithy.api#documentation": "Cursor for pagination"
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "limit",
+            "smithy.api#documentation": "Max results per page (default: 100, max: 100)"
+          }
+        },
+        "sortBy": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "sortBy",
+            "smithy.api#documentation": "Sort field: createTime, lastDeployTime, reference"
+          }
+        },
+        "sortOrder": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "sortOrder",
+            "smithy.api#documentation": "Sort order: asc, desc"
+          }
+        },
+        "deploymentType": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "deploymentType",
+            "smithy.api#documentation": "Filter by type: dev, prod, preview, custom"
+          }
+        },
+        "q": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "q",
+            "smithy.api#documentation": "Search by deployment name or reference"
+          }
+        },
+        "projectId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "projectId",
+            "smithy.api#documentation": "Filter by project ID"
+          }
+        },
+        "creator": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "creator",
+            "smithy.api#documentation": "Filter by creator member ID"
+          }
+        },
+        "isDefault": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "isDefault",
+            "smithy.api#documentation": "Filter by default deployment status"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PaginatedDeploymentsResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#PaginatedDeploymentsResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "pagination": {
+          "target": "dev.convex.api#PaginationMetadata",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PaginatedDeploymentsResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PlatformDeploymentResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeploymentsForTeam": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListDeploymentsForTeamRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PaginatedDeploymentsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_deployments",
+          "code": 200
+        },
+        "smithy.api#documentation": "List deployments for team\n\nLists deployments for a team with pagination, sorting, and filtering.",
+        "smithy.api#paginated": {
+          "inputToken": "cursor",
+          "outputToken": "pagination.nextCursor",
+          "items": "items",
+          "mode": "cursor"
+        }
+      }
+    },
+    "dev.convex.api#ListLocalDeploymentsForTeamRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#ListLocalDeploymentsResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#ListLocalDeploymentsResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListLocalDeploymentsResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PlatformDeploymentResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListLocalDeploymentsForTeam": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListLocalDeploymentsForTeamRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListLocalDeploymentsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_local_deployments",
+          "code": 200
+        },
+        "smithy.api#documentation": "List local deployments\n\nLists the local deployments for a team."
+      }
+    },
+    "dev.convex.api#CreateDeployKeyRequestAllowedActionsItem": {
+      "type": "enum",
+      "members": {
+        "DEPLOYMENT_DEPLOY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:deploy"
+          }
+        },
+        "DEPLOYMENT_ENV_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:env:view"
+          }
+        },
+        "DEPLOYMENT_ENV_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:env:write"
+          }
+        },
+        "DEPLOYMENT_PAUSE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:pause"
+          }
+        },
+        "DEPLOYMENT_UNPAUSE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:unpause"
+          }
+        },
+        "DEPLOYMENT_LOGS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:logs:view"
+          }
+        },
+        "DEPLOYMENT_METRICS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:metrics:view"
+          }
+        },
+        "DEPLOYMENT_INTEGRATIONS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:integrations:view"
+          }
+        },
+        "DEPLOYMENT_INTEGRATIONS_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:integrations:write"
+          }
+        },
+        "DEPLOYMENT_DATA_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:data:view"
+          }
+        },
+        "DEPLOYMENT_DATA_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:data:write"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:view"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:create"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DOWNLOAD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:download"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:delete"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_IMPORT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:import"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_ACTASUSER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:actAsUser"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALQUERIES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalQueries"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALMUTATIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalMutations"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALACTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalActions"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNTESTQUERY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runTestQuery"
+          }
+        },
+        "DEPLOYMENT_AUDITLOG_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:auditLog:view"
+          }
+        },
+        "DEPLOYMENT_USAGELIMITS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usageLimits:view"
+          }
+        },
+        "DEPLOYMENT_USAGELIMITS_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usageLimits:write"
+          }
+        },
+        "DEPLOYMENT_USAGE_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usage:view"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateDeployKeyRequestAllowedActionsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#CreateDeployKeyRequestAllowedActionsItem"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateDeployKeyRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment name"
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Name for the deploy key.",
+            "smithy.api#required": {}
+          }
+        },
+        "allowedActions": {
+          "target": "dev.convex.api#CreateDeployKeyRequestAllowedActionsList"
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this deploy key will expire. Must be\nat least 30 minutes in the future.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformCreateDeployKeyResponse": {
+      "type": "structure",
+      "members": {
+        "deployKey": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The generated deploy key.",
+            "smithy.api#required": {},
+            "smithy.api#sensitive": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateDeployKey": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreateDeployKeyRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformCreateDeployKeyResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/deployments/{deployment_name}/create_deploy_key",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create deploy key\n\nCreate a deploy key like \"dev:happy-animal-123|ey...\" which can be\nused with the Convex CLI to develop against or deploy code.\n\nWhen access to the deployment is granted through an OAuth token this\ndeploy key will use the same OAuth-granted token.\n\nWhen access to the deployment is granted any other way a new token will be\ncreated which grants access only to this deployment."
+      }
+    },
+    "dev.convex.api#ListDeployKeysRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment name"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformDeployKeyResponse": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Stable identifier for this deploy key.",
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The name given to the deploy key at creation.",
+            "smithy.api#required": {}
+          }
+        },
+        "creationTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this token was created.",
+            "smithy.api#required": {}
+          }
+        },
+        "lastUsedTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this token was last used (if ever).",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this deploy key will expire.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "creator": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "managedBy": {
+          "target": "dev.convex.api#ManagedBy",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "allowedActions": {
+          "target": "dev.convex.api#PlatformDeployKeyResponseAllowedActionsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ManagedBy": {
+      "type": "union",
+      "members": {
+        "Case0": {
+          "target": "dev.convex.api#ManagedByCase0"
+        },
+        "Case1": {
+          "target": "dev.convex.api#ManagedByCase1"
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ManagedByCase0": {
+      "type": "enum",
+      "members": {
+        "VERCEL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "vercel"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ManagedByCase1": {
+      "type": "structure",
+      "members": {
+        "oauthApp": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformDeployKeyResponseAllowedActionsItem": {
+      "type": "enum",
+      "members": {
+        "DEPLOYMENT_DEPLOY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:deploy"
+          }
+        },
+        "DEPLOYMENT_ENV_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:env:view"
+          }
+        },
+        "DEPLOYMENT_ENV_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:env:write"
+          }
+        },
+        "DEPLOYMENT_PAUSE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:pause"
+          }
+        },
+        "DEPLOYMENT_UNPAUSE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:unpause"
+          }
+        },
+        "DEPLOYMENT_LOGS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:logs:view"
+          }
+        },
+        "DEPLOYMENT_METRICS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:metrics:view"
+          }
+        },
+        "DEPLOYMENT_INTEGRATIONS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:integrations:view"
+          }
+        },
+        "DEPLOYMENT_INTEGRATIONS_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:integrations:write"
+          }
+        },
+        "DEPLOYMENT_DATA_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:data:view"
+          }
+        },
+        "DEPLOYMENT_DATA_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:data:write"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:view"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:create"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DOWNLOAD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:download"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:delete"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_IMPORT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:import"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_ACTASUSER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:actAsUser"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALQUERIES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalQueries"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALMUTATIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalMutations"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALACTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalActions"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNTESTQUERY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runTestQuery"
+          }
+        },
+        "DEPLOYMENT_AUDITLOG_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:auditLog:view"
+          }
+        },
+        "DEPLOYMENT_USAGELIMITS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usageLimits:view"
+          }
+        },
+        "DEPLOYMENT_USAGELIMITS_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usageLimits:write"
+          }
+        },
+        "DEPLOYMENT_USAGE_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usage:view"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformDeployKeyResponseAllowedActionsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PlatformDeployKeyResponseAllowedActionsItem"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeployKeysResponseBodyList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PlatformDeployKeyResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDeployKeysResponse": {
+      "type": "structure",
+      "members": {
+        "body": {
+          "target": "dev.convex.api#ListDeployKeysResponseBodyList",
+          "traits": {
+            "com.distilled.openapi#rawResponse": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      }
+    },
+    "dev.convex.api#ListDeployKeys": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListDeployKeysRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListDeployKeysResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/deployments/{deployment_name}/list_deploy_keys",
+          "code": 200
+        },
+        "smithy.api#documentation": "List deploy keys\n\nLists all deploy keys for the specified deployment."
+      }
+    },
+    "dev.convex.api#DeleteDeployKeyRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment name"
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The token to delete. This can be the secret value of the token or the\ntoken's unique name.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeleteDeployKey": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeleteDeployKeyRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/deployments/{deployment_name}/delete_deploy_key",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete deploy key\n\nDeletes a deploy key for the specified deployment. The `id` in the request\nbody can be the full deploy key (with prefix), encoded token, or the name of\nthe deploy key."
+      }
+    },
+    "dev.convex.api#CreatePreviewDeployKeyRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Name for the preview deploy key.",
+            "smithy.api#required": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this preview deploy key will expire.\nMust be at least 30 minutes in the future.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformCreatePreviewDeployKeyResponse": {
+      "type": "structure",
+      "members": {
+        "previewDeployKey": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The generated preview deploy key.",
+            "smithy.api#required": {},
+            "smithy.api#sensitive": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreatePreviewDeployKey": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreatePreviewDeployKeyRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformCreatePreviewDeployKeyResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/projects/{project_id}/create_preview_deploy_key",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create preview deploy key\n\nCreate a preview deploy key like \"preview:team-slug:project-slug|ey...\"\nwhich can be used with the Convex CLI to create and manage preview\ndeployments within the project.\n\nWhen access to the project is granted through an OAuth token this preview\ndeploy key will use the same OAuth-granted token.\n\nWhen access to the project is granted any other way a new token scoped to\npreview deployments in this project will be created."
+      }
+    },
+    "dev.convex.api#ListPreviewDeployKeysRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "includeManaged": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "includeManaged",
+            "smithy.api#documentation": "If true, include managed preview deploy keys (e.g., created by external\nintegrations like Vercel) in the response. Defaults to false."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformListPreviewDeployKeysResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#PlatformListPreviewDeployKeysResponseItemsList",
+          "traits": {
+            "smithy.api#documentation": "The list of preview deploy keys.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformListPreviewDeployKeysResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PlatformDeployKeyResponse"
+      },
+      "traits": {
+        "smithy.api#documentation": "The list of preview deploy keys."
+      }
+    },
+    "dev.convex.api#ListPreviewDeployKeys": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListPreviewDeployKeysRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformListPreviewDeployKeysResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/projects/{project_id}/list_preview_deploy_keys",
+          "code": 200
+        },
+        "smithy.api#documentation": "List preview deploy keys\n\nLists all preview deploy keys for the specified project."
+      }
+    },
+    "dev.convex.api#DeletePreviewDeployKeyRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The token to delete. This can be the secret value of the token or the\ntoken's unique name.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeletePreviewDeployKey": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeletePreviewDeployKeyRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/projects/{project_id}/delete_preview_deploy_key",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete preview deploy key\n\nDeletes a preview deploy key for the specified project. The `id` in the\nrequest body can be the full preview deploy key (with prefix), encoded\ntoken, or the name of the preview deploy key."
+      }
+    },
+    "dev.convex.api#ListPersonalAccessTokensRequest": {
+      "type": "structure",
+      "members": {
+        "cursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "cursor",
+            "smithy.api#documentation": "Cursor for pagination"
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "limit",
+            "smithy.api#documentation": "Maximum number of tokens to return (default 10, max 100)"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PaginatedPersonalAccessTokensResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#PaginatedPersonalAccessTokensResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "pagination": {
+          "target": "dev.convex.api#PaginationMetadata",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PersonalAccessTokenResponse": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Stable identifier for this access token.",
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "creationTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "lastUsedTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "ssoTeamId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PaginatedPersonalAccessTokensResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PersonalAccessTokenResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListPersonalAccessTokens": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListPersonalAccessTokensRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PaginatedPersonalAccessTokensResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/list_personal_access_tokens",
+          "code": 200
+        },
+        "smithy.api#documentation": "List personal access tokens\n\nLists all personal access tokens for the authenticated user.",
+        "smithy.api#paginated": {
+          "inputToken": "cursor",
+          "outputToken": "pagination.nextCursor",
+          "items": "items",
+          "mode": "cursor"
+        }
+      }
+    },
+    "dev.convex.api#CreatePersonalAccessTokenRequest": {
+      "type": "structure",
+      "members": {
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Name for the personal access token.",
+            "smithy.api#required": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this personal access token will\nexpire. Must be at least 30 minutes in the future.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#CreatePersonalAccessTokenResponse": {
+      "type": "structure",
+      "members": {
+        "accessToken": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The generated personal access token.",
+            "smithy.api#required": {},
+            "smithy.api#sensitive": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreatePersonalAccessToken": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreatePersonalAccessTokenRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#CreatePersonalAccessTokenResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/create_personal_access_token",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create personal access token\n\nCreates a new personal access token for the authenticated user."
+      }
+    },
+    "dev.convex.api#DeletePersonalAccessTokenRequest": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The token to delete. This can be the secret value of the token or the\ntoken's unique name.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeletePersonalAccessToken": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeletePersonalAccessTokenRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/delete_personal_access_token",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete personal access token\n\nDeletes a personal access token for the authenticated user. The `id` in the\nrequest body can be the encoded token secret or the name of the token."
+      }
+    },
+    "dev.convex.api#ListTeamAccessTokensRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "cursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "cursor",
+            "smithy.api#documentation": "Cursor for pagination"
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "limit",
+            "smithy.api#documentation": "Maximum number of tokens to return (default 10, max 100)"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#ListTeamAccessTokensResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#ListTeamAccessTokensResponseItemsList",
+          "traits": {
+            "smithy.api#documentation": "The team access tokens created by the authenticated member.",
+            "smithy.api#required": {}
+          }
+        },
+        "pagination": {
+          "target": "dev.convex.api#PaginationMetadata",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#TeamAccessTokenResponse": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "The id of this access token.",
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Name of the token.",
+            "smithy.api#required": {}
+          }
+        },
+        "creationTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when the token was created.",
+            "smithy.api#required": {}
+          }
+        },
+        "lastUsedTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when the token was last used, if ever.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when the token expires, if set.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "creator": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListTeamAccessTokensResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#TeamAccessTokenResponse"
+      },
+      "traits": {
+        "smithy.api#documentation": "The team access tokens created by the authenticated member."
+      }
+    },
+    "dev.convex.api#ListTeamAccessTokens": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListTeamAccessTokensRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListTeamAccessTokensResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_access_tokens",
+          "code": 200
+        },
+        "smithy.api#documentation": "List team access tokens\n\nLists the team access tokens created by the authenticated member for the\ngiven team.",
+        "smithy.api#paginated": {
+          "inputToken": "cursor",
+          "outputToken": "pagination.nextCursor",
+          "items": "items",
+          "mode": "cursor"
+        }
+      }
+    },
+    "dev.convex.api#DeleteTeamAccessTokenRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The token to delete. This can be its secret value or its name.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeleteTeamAccessToken": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeleteTeamAccessTokenRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/delete_access_token",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete a team access token\n\nDeletes a team access token, identified by its secret value or name."
+      }
+    },
+    "dev.convex.api#PlatformTokenDetailsResponse": {
+      "type": "union",
+      "members": {
+        "Case0": {
+          "target": "dev.convex.api#PlatformTokenDetailsResponseCase0"
+        },
+        "Case1": {
+          "target": "dev.convex.api#PlatformTokenDetailsResponseCase1"
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformTokenDetailsResponseCase0Type": {
+      "type": "enum",
+      "members": {
+        "TEAMTOKEN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "teamToken"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformTokenDetailsResponseCase0": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Stable identifier for this access token.",
+            "smithy.api#required": {}
+          }
+        },
+        "teamId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "The team ID this token is associated with.",
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The name given to the token at creation.",
+            "smithy.api#required": {}
+          }
+        },
+        "createTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this token was created.",
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "dev.convex.api#PlatformTokenDetailsResponseCase0Type",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformTokenDetailsResponseCase1Type": {
+      "type": "enum",
+      "members": {
+        "PROJECTTOKEN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "projectToken"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformTokenDetailsResponseCase1": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Stable identifier for this access token.",
+            "smithy.api#required": {}
+          }
+        },
+        "projectId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "The project ID this token is associated with.",
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The name given to the token at creation.",
+            "smithy.api#required": {}
+          }
+        },
+        "createTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this token was created.",
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "dev.convex.api#PlatformTokenDetailsResponseCase1Type",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#GetTokenDetailsResponse": {
+      "type": "structure",
+      "members": {
+        "body": {
+          "target": "dev.convex.api#PlatformTokenDetailsResponse",
+          "traits": {
+            "com.distilled.openapi#rawResponse": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      }
+    },
+    "dev.convex.api#GetTokenDetails": {
+      "type": "operation",
+      "input": {
+        "target": "smithy.api#Unit"
+      },
+      "output": {
+        "target": "dev.convex.api#GetTokenDetailsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/token_details",
+          "code": 200
+        },
+        "smithy.api#documentation": "Get token details\n\nReturns the team ID for team tokens.\nEspecially useful after receiving a team token from an OAuth flow\nsince most endpoints require team ID."
+      }
+    },
+    "dev.convex.api#RequestDestination": {
+      "type": "enum",
+      "members": {
+        "CONVEXCLOUD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "convexCloud"
+          }
+        },
+        "CONVEXSITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "convexSite"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateCustomDomainRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment name"
+          }
+        },
+        "requestDestination": {
+          "target": "dev.convex.api#RequestDestination",
+          "traits": {
+            "smithy.api#documentation": "The destination for this custom domain (convexCloud or convexSite).",
+            "smithy.api#required": {}
+          }
+        },
+        "domain": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The custom domain name to delete.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#CreateCustomDomain": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreateCustomDomainRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/deployments/{deployment_name}/create_custom_domain",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create custom domain"
+      }
+    },
+    "dev.convex.api#DeleteCustomDomainRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment name"
+          }
+        },
+        "requestDestination": {
+          "target": "dev.convex.api#RequestDestination",
+          "traits": {
+            "smithy.api#documentation": "The destination for this custom domain (convexCloud or convexSite).",
+            "smithy.api#required": {}
+          }
+        },
+        "domain": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The custom domain name to delete.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeleteCustomDomain": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeleteCustomDomainRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/deployments/{deployment_name}/delete_custom_domain",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete custom domain\n\nRemove a custom domain from a deployment."
+      }
+    },
+    "dev.convex.api#ListCustomDomainsRequest": {
+      "type": "structure",
+      "members": {
+        "deployment_name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Deployment name"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformListCustomDomainsResponse": {
+      "type": "structure",
+      "members": {
+        "domains": {
+          "target": "dev.convex.api#PlatformListCustomDomainsResponseDomainsList",
+          "traits": {
+            "smithy.api#documentation": "List of custom domains configured for this deployment.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformCustomDomainResponse": {
+      "type": "structure",
+      "members": {
+        "creationTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this domain was created.",
+            "smithy.api#required": {}
+          }
+        },
+        "deploymentName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The deployment name this domain is configured for.",
+            "smithy.api#required": {}
+          }
+        },
+        "requestDestination": {
+          "target": "dev.convex.api#RequestDestination",
+          "traits": {
+            "smithy.api#documentation": "The destination for this custom domain (convexCloud or convexSite).",
+            "smithy.api#required": {}
+          }
+        },
+        "domain": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The custom domain name.",
+            "smithy.api#required": {}
+          }
+        },
+        "verificationTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this domain was verified, or null if not\nyet verified.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#PlatformListCustomDomainsResponseDomainsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#PlatformCustomDomainResponse"
+      },
+      "traits": {
+        "smithy.api#documentation": "List of custom domains configured for this deployment."
+      }
+    },
+    "dev.convex.api#ListCustomDomains": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListCustomDomainsRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformListCustomDomainsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/deployments/{deployment_name}/custom_domains",
+          "code": 200
+        },
+        "smithy.api#documentation": "List custom domains\n\nGet all custom domains configured for a deployment."
+      }
+    },
+    "dev.convex.api#ListTeamMembersRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformListTeamMembersResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#PlatformListTeamMembersResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#TeamMember": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The name of the team member",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "email": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The email of the team member",
+            "smithy.api#required": {}
+          }
+        },
+        "role": {
+          "target": "dev.convex.api#Role",
+          "traits": {
+            "smithy.api#documentation": "The role of the team member. `custom` indicates the member's\npermissions come from the attached `customRoles`.",
+            "smithy.api#required": {}
+          }
+        },
+        "customRoles": {
+          "target": "dev.convex.api#TeamMemberCustomRolesList",
+          "traits": {
+            "smithy.api#documentation": "The custom roles attached to this team member. Present iff\n`role` is `custom`.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#Role": {
+      "type": "enum",
+      "members": {
+        "ADMIN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "admin"
+          }
+        },
+        "DEVELOPER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "developer"
+          }
+        },
+        "CUSTOM": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "custom"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#TeamMemberCustomRole": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "A custom role attached to a team member, denormalized with the\nrole's display name so API consumers can render members without a\nseparate roles lookup."
+      }
+    },
+    "dev.convex.api#TeamMemberCustomRolesList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#TeamMemberCustomRole"
+      },
+      "traits": {
+        "smithy.api#documentation": "The custom roles attached to this team member. Present iff\n`role` is `custom`."
+      }
+    },
+    "dev.convex.api#PlatformListTeamMembersResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#TeamMember"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListTeamMembers": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListTeamMembersRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformListTeamMembersResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_members",
+          "code": 200
+        },
+        "smithy.api#documentation": "List team members\n\nList the members of the given team."
+      }
+    },
+    "dev.convex.api#CreateTeamRequest": {
+      "type": "structure",
+      "members": {
+        "defaultRegion": {
+          "target": "dev.convex.api#RegionName",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#TeamResponse": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "slug": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "creator": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "suspended": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "referralCode": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "referredBy": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "managedBy": {
+          "target": "dev.convex.api#ManagedBy",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "defaultRegion": {
+          "target": "dev.convex.api#RegionName",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "ssoLoginId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "managedByUrl": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateTeam": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreateTeamRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#TeamResponse"
+      },
+      "errors": [
+        {
+          "target": "dev.convex.api#Forbidden"
+        }
+      ],
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/create_team",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create a team"
+      }
+    },
+    "dev.convex.api#CreateTeamAccessTokenArgs": {
+      "type": "structure",
+      "members": {
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Name for the access token.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "expiresAt": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Timestamp in milliseconds when this token will expire. Must be at least\n30 minutes in the future. Defaults to no expiry if omitted.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateTeamAccessTokenRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "body": {
+          "target": "dev.convex.api#CreateTeamAccessTokenArgs",
+          "traits": {
+            "smithy.api#httpPayload": {},
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#CreateTeamAccessTokenResponse": {
+      "type": "structure",
+      "members": {
+        "accessToken": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#sensitive": {}
+          }
+        },
+        "tokenType": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateTeamAccessToken": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreateTeamAccessTokenRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#CreateTeamAccessTokenResponse"
+      },
+      "errors": [
+        {
+          "target": "dev.convex.api#Forbidden"
+        }
+      ],
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/create_access_token",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create a team access token"
+      }
+    },
+    "dev.convex.api#ListAuditLogEventsRequestAction": {
+      "type": "enum",
+      "members": {
+        "TEAM_JOIN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:join"
+          }
+        },
+        "TEAM_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:create"
+          }
+        },
+        "TEAM_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:update"
+          }
+        },
+        "TEAM_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:delete"
+          }
+        },
+        "PROJECT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:create"
+          }
+        },
+        "PROJECT_TRANSFER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:transfer"
+          }
+        },
+        "PROJECT_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:receive"
+          }
+        },
+        "PROJECT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:update"
+          }
+        },
+        "PROJECT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:delete"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:create"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:update"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:delete"
+          }
+        },
+        "DEPLOYMENT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:create"
+          }
+        },
+        "DEPLOYMENT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:delete"
+          }
+        },
+        "MEMBER_INVITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:invite"
+          }
+        },
+        "MEMBER_CANCELINVITATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:cancelInvitation"
+          }
+        },
+        "MEMBER_REMOVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:remove"
+          }
+        },
+        "MEMBER_UPDATEROLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:updateRole"
+          }
+        },
+        "PROJECT_UPDATEMEMBERROLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:updateMemberRole"
+          }
+        },
+        "BILLING_PAYMENTMETHOD_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:paymentMethod:update"
+          }
+        },
+        "BILLING_CONTACT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:contact:update"
+          }
+        },
+        "BILLING_ADDRESS_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:address:update"
+          }
+        },
+        "BILLING_SUBSCRIPTION_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:create"
+          }
+        },
+        "BILLING_SUBSCRIPTION_RESUME": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:resume"
+          }
+        },
+        "BILLING_SUBSCRIPTION_CANCEL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:cancel"
+          }
+        },
+        "BILLING_SUBSCRIPTION_CHANGEPLAN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:changePlan"
+          }
+        },
+        "TEAM_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:create"
+          }
+        },
+        "TEAM_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:update"
+          }
+        },
+        "TEAM_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:delete"
+          }
+        },
+        "TEAM_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:view"
+          }
+        },
+        "PROJECT_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:create"
+          }
+        },
+        "PROJECT_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:update"
+          }
+        },
+        "PROJECT_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:delete"
+          }
+        },
+        "PROJECT_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:view"
+          }
+        },
+        "DEPLOYMENT_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:create"
+          }
+        },
+        "DEPLOYMENT_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:update"
+          }
+        },
+        "DEPLOYMENT_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:delete"
+          }
+        },
+        "DEPLOYMENT_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:view"
+          }
+        },
+        "DEPLOYMENT_CUSTOMDOMAIN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:customDomain:create"
+          }
+        },
+        "DEPLOYMENT_CUSTOMDOMAIN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:customDomain:delete"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:create"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_IMPORT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:import"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CONFIGUREPERIODIC": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:configurePeriodic"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DISABLEPERIODIC": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:disablePeriodic"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:delete"
+          }
+        },
+        "TEAM_DISABLEEXCEEDINGSPENDINGLIMITS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:disableExceedingSpendingLimits"
+          }
+        },
+        "BILLING_SPENDINGLIMIT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:spendingLimit:update"
+          }
+        },
+        "TEAM_APPLYREFERRALCODE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:applyReferralCode"
+          }
+        },
+        "OAUTHAPPLICATION_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:create"
+          }
+        },
+        "OAUTHAPPLICATION_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:update"
+          }
+        },
+        "OAUTHAPPLICATION_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:delete"
+          }
+        },
+        "OAUTHAPPLICATION_VERIFY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:verify"
+          }
+        },
+        "OAUTHAPPLICATION_GENERATECLIENTSECRET": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:generateClientSecret"
+          }
+        },
+        "INTEGRATION_WORKOS_TEAM_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:team:create"
+          }
+        },
+        "INTEGRATION_WORKOS_ENVIRONMENT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:environment:create"
+          }
+        },
+        "INTEGRATION_WORKOS_ENVIRONMENT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:environment:delete"
+          }
+        },
+        "INTEGRATION_WORKOS_ENVIRONMENT_RETRIEVECREDENTIALS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:environment:retrieveCredentials"
+          }
+        },
+        "INTEGRATION_WORKOS_TEAM_DISCONNECT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:team:disconnect"
+          }
+        },
+        "INTEGRATION_WORKOS_TEAM_INVITEMEMBER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:team:inviteMember"
+          }
+        },
+        "INTEGRATION_WORKOS_PROJECTENVIRONMENT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:projectEnvironment:create"
+          }
+        },
+        "INTEGRATION_WORKOS_PROJECTENVIRONMENT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:projectEnvironment:delete"
+          }
+        },
+        "INTEGRATION_WORKOS_PROJECTENVIRONMENT_RETRIEVECREDENTIALS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:projectEnvironment:retrieveCredentials"
+          }
+        },
+        "SSO_ENABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:enable"
+          }
+        },
+        "SSO_DISABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:disable"
+          }
+        },
+        "SSO_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:update"
+          }
+        },
+        "DEPLOYMENT_TRANSFER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:transfer"
+          }
+        },
+        "DEPLOYMENT_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:receive"
+          }
+        },
+        "DEPLOYMENT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:update"
+          }
+        },
+        "CUSTOMROLE_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "customRole:create"
+          }
+        },
+        "CUSTOMROLE_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "customRole:update"
+          }
+        },
+        "CUSTOMROLE_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "customRole:delete"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListAuditLogEventsRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "from": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "from",
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Start of the time range, in milliseconds since epoch."
+          }
+        },
+        "to": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "to",
+            "smithy.api#required": {},
+            "smithy.api#documentation": "End of the time range, in milliseconds since epoch."
+          }
+        },
+        "memberId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "memberId",
+            "smithy.api#documentation": "Only return events performed by this member."
+          }
+        },
+        "action": {
+          "target": "dev.convex.api#ListAuditLogEventsRequestAction",
+          "traits": {
+            "smithy.api#httpQuery": "action"
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "limit",
+            "smithy.api#documentation": "Maximum number of events to return (1-100, defaults to 15)."
+          }
+        },
+        "cursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "cursor",
+            "smithy.api#documentation": "Cursor from a previous response to fetch the next page."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#ListAuditLogEventsResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#ListAuditLogEventsResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "pagination": {
+          "target": "dev.convex.api#PaginationMetadata",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#AuditLogEventResponse": {
+      "type": "structure",
+      "members": {
+        "teamId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Team ID",
+            "smithy.api#required": {}
+          }
+        },
+        "actor": {
+          "target": "dev.convex.api#AuditLogActor",
+          "traits": {
+            "smithy.api#documentation": "The identity that executed the action",
+            "smithy.api#required": {}
+          }
+        },
+        "action": {
+          "target": "dev.convex.api#AuditLogEventResponseAction",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Time the event was created, in milliseconds since epoch.",
+            "smithy.api#required": {}
+          }
+        },
+        "metadata": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#documentation": "Additional JSON metadata about the audit log event",
+            "smithy.api#required": {}
+          }
+        },
+        "clientIp": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "IP address of the client that performed the action, if known.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "clientUserAgent": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "User agent of the client that performed the action, if known.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#AuditLogActor": {
+      "type": "union",
+      "members": {
+        "Case0": {
+          "target": "dev.convex.api#AuditLogActorCase0"
+        },
+        "Case1": {
+          "target": "dev.convex.api#AuditLogActorCase1"
+        },
+        "Case2": {
+          "target": "dev.convex.api#AuditLogActorCase2"
+        },
+        "Case3": {
+          "target": "dev.convex.api#AuditLogActorCase3"
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "The identity that executed an audit log action."
+      }
+    },
+    "dev.convex.api#AuditLogActorCase0Kind": {
+      "type": "enum",
+      "members": {
+        "SYSTEM": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "system"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#AuditLogActorCase0": {
+      "type": "structure",
+      "members": {
+        "kind": {
+          "target": "dev.convex.api#AuditLogActorCase0Kind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "The internal Convex system."
+      }
+    },
+    "dev.convex.api#AuditLogActorCase1Kind": {
+      "type": "enum",
+      "members": {
+        "MEMBER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#AuditLogActorCase1": {
+      "type": "structure",
+      "members": {
+        "member_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Member ID",
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "dev.convex.api#AuditLogActorCase1Kind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "A member acting via the dashboard."
+      }
+    },
+    "dev.convex.api#AuditLogActorCase2Kind": {
+      "type": "enum",
+      "members": {
+        "TOKEN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "token"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#AuditLogActorCase2": {
+      "type": "structure",
+      "members": {
+        "member_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "token_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#documentation": "Token ID. `0` for legacy audit log rows created before token IDs\nwere recorded.",
+            "smithy.api#required": {}
+          }
+        },
+        "client_id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Client ID of the OAuth application the token was issued to or is\nmanaged by, if any.",
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "kind": {
+          "target": "dev.convex.api#AuditLogActorCase2Kind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "A token."
+      }
+    },
+    "dev.convex.api#AuditLogActorCase3Kind": {
+      "type": "enum",
+      "members": {
+        "INTEGRATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#AuditLogActorCase3": {
+      "type": "structure",
+      "members": {
+        "client_id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Client ID of the integration",
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "dev.convex.api#AuditLogActorCase3Kind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "An integration (OAuth application)."
+      }
+    },
+    "dev.convex.api#AuditLogEventResponseAction": {
+      "type": "enum",
+      "members": {
+        "TEAM_JOIN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:join"
+          }
+        },
+        "TEAM_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:create"
+          }
+        },
+        "TEAM_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:update"
+          }
+        },
+        "TEAM_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:delete"
+          }
+        },
+        "PROJECT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:create"
+          }
+        },
+        "PROJECT_TRANSFER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:transfer"
+          }
+        },
+        "PROJECT_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:receive"
+          }
+        },
+        "PROJECT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:update"
+          }
+        },
+        "PROJECT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:delete"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:create"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:update"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:delete"
+          }
+        },
+        "DEPLOYMENT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:create"
+          }
+        },
+        "DEPLOYMENT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:delete"
+          }
+        },
+        "MEMBER_INVITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:invite"
+          }
+        },
+        "MEMBER_CANCELINVITATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:cancelInvitation"
+          }
+        },
+        "MEMBER_REMOVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:remove"
+          }
+        },
+        "MEMBER_UPDATEROLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:updateRole"
+          }
+        },
+        "PROJECT_UPDATEMEMBERROLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:updateMemberRole"
+          }
+        },
+        "BILLING_PAYMENTMETHOD_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:paymentMethod:update"
+          }
+        },
+        "BILLING_CONTACT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:contact:update"
+          }
+        },
+        "BILLING_ADDRESS_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:address:update"
+          }
+        },
+        "BILLING_SUBSCRIPTION_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:create"
+          }
+        },
+        "BILLING_SUBSCRIPTION_RESUME": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:resume"
+          }
+        },
+        "BILLING_SUBSCRIPTION_CANCEL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:cancel"
+          }
+        },
+        "BILLING_SUBSCRIPTION_CHANGEPLAN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:changePlan"
+          }
+        },
+        "TEAM_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:create"
+          }
+        },
+        "TEAM_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:update"
+          }
+        },
+        "TEAM_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:delete"
+          }
+        },
+        "TEAM_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:view"
+          }
+        },
+        "PROJECT_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:create"
+          }
+        },
+        "PROJECT_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:update"
+          }
+        },
+        "PROJECT_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:delete"
+          }
+        },
+        "PROJECT_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:view"
+          }
+        },
+        "DEPLOYMENT_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:create"
+          }
+        },
+        "DEPLOYMENT_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:update"
+          }
+        },
+        "DEPLOYMENT_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:delete"
+          }
+        },
+        "DEPLOYMENT_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:view"
+          }
+        },
+        "DEPLOYMENT_CUSTOMDOMAIN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:customDomain:create"
+          }
+        },
+        "DEPLOYMENT_CUSTOMDOMAIN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:customDomain:delete"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:create"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_IMPORT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:import"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CONFIGUREPERIODIC": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:configurePeriodic"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DISABLEPERIODIC": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:disablePeriodic"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:delete"
+          }
+        },
+        "TEAM_DISABLEEXCEEDINGSPENDINGLIMITS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:disableExceedingSpendingLimits"
+          }
+        },
+        "BILLING_SPENDINGLIMIT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:spendingLimit:update"
+          }
+        },
+        "TEAM_APPLYREFERRALCODE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:applyReferralCode"
+          }
+        },
+        "OAUTHAPPLICATION_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:create"
+          }
+        },
+        "OAUTHAPPLICATION_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:update"
+          }
+        },
+        "OAUTHAPPLICATION_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:delete"
+          }
+        },
+        "OAUTHAPPLICATION_VERIFY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:verify"
+          }
+        },
+        "OAUTHAPPLICATION_GENERATECLIENTSECRET": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:generateClientSecret"
+          }
+        },
+        "INTEGRATION_WORKOS_TEAM_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:team:create"
+          }
+        },
+        "INTEGRATION_WORKOS_ENVIRONMENT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:environment:create"
+          }
+        },
+        "INTEGRATION_WORKOS_ENVIRONMENT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:environment:delete"
+          }
+        },
+        "INTEGRATION_WORKOS_ENVIRONMENT_RETRIEVECREDENTIALS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:environment:retrieveCredentials"
+          }
+        },
+        "INTEGRATION_WORKOS_TEAM_DISCONNECT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:team:disconnect"
+          }
+        },
+        "INTEGRATION_WORKOS_TEAM_INVITEMEMBER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:team:inviteMember"
+          }
+        },
+        "INTEGRATION_WORKOS_PROJECTENVIRONMENT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:projectEnvironment:create"
+          }
+        },
+        "INTEGRATION_WORKOS_PROJECTENVIRONMENT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:projectEnvironment:delete"
+          }
+        },
+        "INTEGRATION_WORKOS_PROJECTENVIRONMENT_RETRIEVECREDENTIALS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:workos:projectEnvironment:retrieveCredentials"
+          }
+        },
+        "SSO_ENABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:enable"
+          }
+        },
+        "SSO_DISABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:disable"
+          }
+        },
+        "SSO_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:update"
+          }
+        },
+        "DEPLOYMENT_TRANSFER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:transfer"
+          }
+        },
+        "DEPLOYMENT_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:receive"
+          }
+        },
+        "DEPLOYMENT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:update"
+          }
+        },
+        "CUSTOMROLE_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "customRole:create"
+          }
+        },
+        "CUSTOMROLE_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "customRole:update"
+          }
+        },
+        "CUSTOMROLE_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "customRole:delete"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListAuditLogEventsResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#AuditLogEventResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListAuditLogEvents": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListAuditLogEventsRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListAuditLogEventsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_audit_log_events",
+          "code": 200
+        },
+        "smithy.api#documentation": "List audit log events\n\nList a team's audit log events within a time range, with optional filters.",
+        "smithy.api#paginated": {
+          "inputToken": "cursor",
+          "outputToken": "pagination.nextCursor",
+          "items": "items",
+          "mode": "cursor"
+        }
+      }
+    },
+    "dev.convex.api#InviteTeamMemberRequestCustomRolesList": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#Integer"
+      },
+      "traits": {
+        "smithy.api#documentation": "Custom roles to attach when `role` is `custom`. Required and non-empty\nin that case, and forbidden otherwise."
+      }
+    },
+    "dev.convex.api#InviteTeamMemberRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "email": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "role": {
+          "target": "dev.convex.api#Role",
+          "traits": {
+            "smithy.api#documentation": "Role to assign when the invitation is accepted.\nPass `custom` together with a non-empty `customRoles` list to invite a\nmember into a custom role; `admin` and `developer` must be sent without\n`customRoles`.",
+            "smithy.api#required": {}
+          }
+        },
+        "customRoles": {
+          "target": "dev.convex.api#InviteTeamMemberRequestCustomRolesList",
+          "traits": {
+            "smithy.api#documentation": "Custom roles to attach when `role` is `custom`. Required and non-empty\nin that case, and forbidden otherwise.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#InviteTeamMember": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#InviteTeamMemberRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/invite_team_member",
+          "code": 200
+        },
+        "smithy.api#documentation": "Invite a team member\n\nInvite a member to the given team by email. `role` is required and must be\none of `admin`, `developer`, or `custom`. Pass `custom` together with a\nnon-empty `customRoles` list to invite a member into a custom role; for\n`admin` and `developer`, `customRoles` must be omitted."
+      }
+    },
+    "dev.convex.api#ListPendingTeamInvitesRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PlatformListInvitationsResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#PlatformListInvitationsResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#InvitationResponse": {
+      "type": "structure",
+      "members": {
+        "email": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "expired": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "role": {
+          "target": "dev.convex.api#Role",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "customRoles": {
+          "target": "dev.convex.api#InvitationResponseCustomRolesList",
+          "traits": {
+            "smithy.api#documentation": "The custom roles attached to this invitation. Present iff `role` is\n`custom`.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#InvitationResponseCustomRolesList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#TeamMemberCustomRole"
+      },
+      "traits": {
+        "smithy.api#documentation": "The custom roles attached to this invitation. Present iff `role` is\n`custom`."
+      }
+    },
+    "dev.convex.api#PlatformListInvitationsResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#InvitationResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListPendingTeamInvites": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListPendingTeamInvitesRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PlatformListInvitationsResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_pending_invites",
+          "code": 200
+        },
+        "smithy.api#documentation": "List pending team invitations\n\nList the pending invitations for the given team."
+      }
+    },
+    "dev.convex.api#CancelTeamMemberInviteRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "email": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#CancelTeamMemberInvite": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CancelTeamMemberInviteRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/cancel_team_member_invite",
+          "code": 200
+        },
+        "smithy.api#documentation": "Cancel a pending team invitation"
+      }
+    },
+    "dev.convex.api#ListDefaultEnvironmentVariablesRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "name",
+            "smithy.api#documentation": "Filter by exact environment variable name."
+          }
+        },
+        "deploymentType": {
+          "target": "dev.convex.api#DeploymentType",
+          "traits": {
+            "smithy.api#httpQuery": "deploymentType",
+            "smithy.api#documentation": "Filter by deployment type"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#PaginatedDefaultEnvironmentVariablesResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#PaginatedDefaultEnvironmentVariablesResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "pagination": {
+          "target": "dev.convex.api#PaginationMetadata",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#DefaultEnvironmentVariableResponse": {
+      "type": "structure",
+      "members": {
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "value": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "deploymentTypes": {
+          "target": "dev.convex.api#DefaultEnvironmentVariableResponseDeploymentTypesList",
+          "traits": {
+            "smithy.api#documentation": "The deployment types that this env var name + value apply to.\nNote that when filtering by a particular deployment type,\nall items in the result will have a single element\nin `deploymentType`.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#DefaultEnvironmentVariableResponseDeploymentTypesList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#DeploymentType"
+      },
+      "traits": {
+        "smithy.api#documentation": "The deployment types that this env var name + value apply to.\nNote that when filtering by a particular deployment type,\nall items in the result will have a single element\nin `deploymentType`."
+      }
+    },
+    "dev.convex.api#PaginatedDefaultEnvironmentVariablesResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#DefaultEnvironmentVariableResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListDefaultEnvironmentVariables": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListDefaultEnvironmentVariablesRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#PaginatedDefaultEnvironmentVariablesResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/projects/{project_id}/list_default_environment_variables",
+          "code": 200
+        },
+        "smithy.api#documentation": "List default environment variables\n\nLists all default environment variables for the specified project, with\noptional filtering by name and deployment type."
+      }
+    },
+    "dev.convex.api#DefaultEnvironmentVariableChangeArgs": {
+      "type": "structure",
+      "members": {
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "deploymentType": {
+          "target": "dev.convex.api#DeploymentType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "value": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Set to a value to upsert the default environment variable\nwith the given name and type. If null, will delete the\nenvironment variable with the given name and deployment\ntype if it exists (and do nothing if it doesn’t exist).",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#UpdateDefaultEnvironmentVariablesRequestChangesList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#DefaultEnvironmentVariableChangeArgs"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#UpdateDefaultEnvironmentVariablesRequest": {
+      "type": "structure",
+      "members": {
+        "project_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Project ID"
+          }
+        },
+        "changes": {
+          "target": "dev.convex.api#UpdateDefaultEnvironmentVariablesRequestChangesList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#UpdateDefaultEnvironmentVariables": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#UpdateDefaultEnvironmentVariablesRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/projects/{project_id}/update_default_environment_variables",
+          "code": 200
+        },
+        "smithy.api#documentation": "Update default environment variables\n\nCreates, updates, or deletes default environment variables for the specified\nproject. When `value` is a string, the variable is upserted. When `value` is\nnull, the variable is deleted."
+      }
+    },
+    "dev.convex.api#RoleStatement": {
+      "type": "structure",
+      "members": {
+        "effect": {
+          "target": "dev.convex.api#RoleStatementEffect",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "actions": {
+          "target": "dev.convex.api#RoleStatementActions",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "resource": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "Resource path like `project:*`, `project:slug=my-app`, or\n`project:*:deployment:type=prod`.",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "A single permission rule within a custom role."
+      }
+    },
+    "dev.convex.api#RoleStatementEffect": {
+      "type": "enum",
+      "members": {
+        "ALLOW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "allow"
+          }
+        },
+        "DENY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deny"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "Whether a rule grants or revokes access."
+      }
+    },
+    "dev.convex.api#RoleStatementActions": {
+      "type": "union",
+      "members": {
+        "RoleStatementWildcardAction": {
+          "target": "dev.convex.api#RoleStatementWildcardAction"
+        },
+        "Case1": {
+          "target": "dev.convex.api#RoleStatementActionsCase1List"
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#RoleStatementWildcardAction": {
+      "type": "enum",
+      "members": {
+        "VALUE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "*"
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#RoleStatementAction": {
+      "type": "enum",
+      "members": {
+        "TEAM_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:update"
+          }
+        },
+        "TEAM_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:delete"
+          }
+        },
+        "PROJECT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:create"
+          }
+        },
+        "PROJECT_TRANSFER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:transfer"
+          }
+        },
+        "PROJECT_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:receive"
+          }
+        },
+        "PROJECT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:update"
+          }
+        },
+        "PROJECT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:delete"
+          }
+        },
+        "PROJECT_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:view"
+          }
+        },
+        "PROJECT_UPDATEMEMBERROLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:updateMemberRole"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:create"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:update"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:delete"
+          }
+        },
+        "DEFAULTENVIRONMENTVARIABLE_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "defaultEnvironmentVariable:view"
+          }
+        },
+        "DEPLOYMENT_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:create"
+          }
+        },
+        "DEPLOYMENT_TRANSFER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:transfer"
+          }
+        },
+        "DEPLOYMENT_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:receive"
+          }
+        },
+        "DEPLOYMENT_UPDATEREFERENCE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:updateReference"
+          }
+        },
+        "DEPLOYMENT_UPDATEDASHBOARDEDITCONFIRMATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:updateDashboardEditConfirmation"
+          }
+        },
+        "DEPLOYMENT_UPDATEEXPIRESAT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:updateExpiresAt"
+          }
+        },
+        "DEPLOYMENT_UPDATESENDLOGSTOCLIENT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:updateSendLogsToClient"
+          }
+        },
+        "DEPLOYMENT_UPDATECLASS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:updateClass"
+          }
+        },
+        "DEPLOYMENT_UPDATEISDEFAULT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:updateIsDefault"
+          }
+        },
+        "DEPLOYMENT_UPDATETYPE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:updateType"
+          }
+        },
+        "DEPLOYMENT_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:delete"
+          }
+        },
+        "DEPLOYMENT_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:view"
+          }
+        },
+        "DEPLOYMENT_INTEGRATIONS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:integrations:view"
+          }
+        },
+        "DEPLOYMENT_INTEGRATIONS_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:integrations:write"
+          }
+        },
+        "DEPLOYMENT_CUSTOMDOMAIN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:customDomain:create"
+          }
+        },
+        "DEPLOYMENT_CUSTOMDOMAIN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:customDomain:delete"
+          }
+        },
+        "DEPLOYMENT_CUSTOMDOMAIN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:customDomain:view"
+          }
+        },
+        "MEMBER_INVITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:invite"
+          }
+        },
+        "MEMBER_CANCELINVITATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:cancelInvitation"
+          }
+        },
+        "MEMBER_REMOVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:remove"
+          }
+        },
+        "MEMBER_UPDATEROLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:updateRole"
+          }
+        },
+        "MEMBER_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "member:view"
+          }
+        },
+        "BILLING_PAYMENTMETHOD_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:paymentMethod:update"
+          }
+        },
+        "BILLING_CONTACT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:contact:update"
+          }
+        },
+        "BILLING_ADDRESS_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:address:update"
+          }
+        },
+        "BILLING_SUBSCRIPTION_CHANGEPLAN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:subscription:changePlan"
+          }
+        },
+        "BILLING_SPENDINGLIMIT_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:spendingLimit:update"
+          }
+        },
+        "BILLING_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:view"
+          }
+        },
+        "BILLING_INVOICES_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "billing:invoices:view"
+          }
+        },
+        "TEAM_AUDITLOG_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:auditLog:view"
+          }
+        },
+        "TEAM_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:create"
+          }
+        },
+        "TEAM_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:update"
+          }
+        },
+        "TEAM_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:delete"
+          }
+        },
+        "TEAM_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:token:view"
+          }
+        },
+        "PROJECT_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:create"
+          }
+        },
+        "PROJECT_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:update"
+          }
+        },
+        "PROJECT_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:delete"
+          }
+        },
+        "PROJECT_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "project:token:view"
+          }
+        },
+        "DEPLOYMENT_TOKEN_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:create"
+          }
+        },
+        "DEPLOYMENT_TOKEN_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:update"
+          }
+        },
+        "DEPLOYMENT_TOKEN_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:delete"
+          }
+        },
+        "DEPLOYMENT_TOKEN_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:token:view"
+          }
+        },
+        "OAUTHAPPLICATION_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:create"
+          }
+        },
+        "OAUTHAPPLICATION_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:update"
+          }
+        },
+        "OAUTHAPPLICATION_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:delete"
+          }
+        },
+        "OAUTHAPPLICATION_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:view"
+          }
+        },
+        "OAUTHAPPLICATION_GENERATECLIENTSECRET": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "oauthApplication:generateClientSecret"
+          }
+        },
+        "TEAM_USAGE_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "team:usage:view"
+          }
+        },
+        "DEPLOYMENT_INSIGHTS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:insights:view"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:create"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_IMPORT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:import"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_CONFIGUREPERIODIC": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:configurePeriodic"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DISABLEPERIODIC": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:disablePeriodic"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:delete"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:view"
+          }
+        },
+        "SSO_ENABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:enable"
+          }
+        },
+        "SSO_DISABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:disable"
+          }
+        },
+        "SSO_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:update"
+          }
+        },
+        "SSO_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sso:view"
+          }
+        },
+        "CUSTOMROLE_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "customRole:view"
+          }
+        },
+        "INTEGRATION_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:view"
+          }
+        },
+        "INTEGRATION_CREATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:create"
+          }
+        },
+        "INTEGRATION_UPDATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:update"
+          }
+        },
+        "INTEGRATION_DELETE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integration:delete"
+          }
+        },
+        "DEPLOYMENT_DEPLOY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:deploy"
+          }
+        },
+        "DEPLOYMENT_ENV_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:env:view"
+          }
+        },
+        "DEPLOYMENT_ENV_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:env:write"
+          }
+        },
+        "DEPLOYMENT_PAUSE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:pause"
+          }
+        },
+        "DEPLOYMENT_UNPAUSE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:unpause"
+          }
+        },
+        "DEPLOYMENT_LOGS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:logs:view"
+          }
+        },
+        "DEPLOYMENT_METRICS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:metrics:view"
+          }
+        },
+        "DEPLOYMENT_DATA_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:data:view"
+          }
+        },
+        "DEPLOYMENT_DATA_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:data:write"
+          }
+        },
+        "DEPLOYMENT_BACKUPS_DOWNLOAD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:backups:download"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_ACTASUSER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:actAsUser"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALQUERIES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalQueries"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALMUTATIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalMutations"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNINTERNALACTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runInternalActions"
+          }
+        },
+        "DEPLOYMENT_FUNCTIONS_RUNTESTQUERY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:functions:runTestQuery"
+          }
+        },
+        "DEPLOYMENT_AUDITLOG_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:auditLog:view"
+          }
+        },
+        "DEPLOYMENT_USAGELIMITS_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usageLimits:view"
+          }
+        },
+        "DEPLOYMENT_USAGELIMITS_WRITE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usageLimits:write"
+          }
+        },
+        "DEPLOYMENT_USAGE_VIEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "deployment:usage:view"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "An action that can be allowed or denied by a custom role statement."
+      }
+    },
+    "dev.convex.api#RoleStatementActionsCase1List": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#RoleStatementAction"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateCustomRoleRequestStatementsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#RoleStatement"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateCustomRoleRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "description": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "statements": {
+          "target": "dev.convex.api#CreateCustomRoleRequestStatementsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#CustomRoleResponse": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "teamId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "description": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "statements": {
+          "target": "dev.convex.api#CustomRoleResponseStatementsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "creator": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "createTime": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CustomRoleResponseStatementsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#RoleStatement"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#CreateCustomRole": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#CreateCustomRoleRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#CustomRoleResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/create_custom_role",
+          "code": 200
+        },
+        "smithy.api#documentation": "Create a custom role\n\nCreates a new custom role for the team with the specified name,\ndescription, and permission statements."
+      }
+    },
+    "dev.convex.api#ListCustomRolesRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "cursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "cursor",
+            "smithy.api#documentation": "Cursor for pagination"
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "limit",
+            "smithy.api#documentation": "Max results per page (default: 100, max: 100)"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#ListCustomRolesResponse": {
+      "type": "structure",
+      "members": {
+        "items": {
+          "target": "dev.convex.api#ListCustomRolesResponseItemsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "pagination": {
+          "target": "dev.convex.api#PaginationMetadata",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListCustomRolesResponseItemsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#CustomRoleResponse"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#ListCustomRoles": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#ListCustomRolesRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#ListCustomRolesResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/teams/{team_id}/list_custom_roles",
+          "code": 200
+        },
+        "smithy.api#documentation": "List custom roles\n\nLists all custom roles for the team with cursor-based pagination.",
+        "smithy.api#paginated": {
+          "inputToken": "cursor",
+          "outputToken": "pagination.nextCursor",
+          "items": "items",
+          "mode": "cursor"
+        }
+      }
+    },
+    "dev.convex.api#UpdateCustomRoleRequestStatementsList": {
+      "type": "list",
+      "member": {
+        "target": "dev.convex.api#RoleStatement"
+      },
+      "traits": {}
+    },
+    "dev.convex.api#UpdateCustomRoleRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "description": {
+          "target": "smithy.api#String",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "statements": {
+          "target": "dev.convex.api#UpdateCustomRoleRequestStatementsList",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#UpdateCustomRole": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#UpdateCustomRoleRequest"
+      },
+      "output": {
+        "target": "dev.convex.api#CustomRoleResponse"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/update_custom_role",
+          "code": 200
+        },
+        "smithy.api#documentation": "Update a custom role\n\nUpdates an existing custom role's name, description, and permission\nstatements."
+      }
+    },
+    "dev.convex.api#DeleteCustomRoleRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#DeleteCustomRole": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#DeleteCustomRoleRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/delete_custom_role",
+          "code": 200
+        },
+        "smithy.api#documentation": "Delete a custom role\n\nDeletes a custom role from the team. Fails with `CustomRoleInUse` if\nthe role is still attached to any team members; reassign those members\n(e.g. via `update_team_member_role`) before retrying."
+      }
+    },
+    "dev.convex.api#UpdateTeamMemberRoleRequestCustomRolesList": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#Integer"
+      },
+      "traits": {
+        "smithy.api#documentation": "Replace the member's custom roles. Mutually exclusive with `role`.\nMust be non-empty. Sets the member's role to `custom`."
+      }
+    },
+    "dev.convex.api#UpdateTeamMemberRoleRequest": {
+      "type": "structure",
+      "members": {
+        "team_id": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Team ID"
+          }
+        },
+        "memberId": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "role": {
+          "target": "dev.convex.api#Role",
+          "traits": {
+            "com.distilled.openapi#nullable": {}
+          }
+        },
+        "customRoles": {
+          "target": "dev.convex.api#UpdateTeamMemberRoleRequestCustomRolesList",
+          "traits": {
+            "smithy.api#documentation": "Replace the member's custom roles. Mutually exclusive with `role`.\nMust be non-empty. Sets the member's role to `custom`.",
+            "com.distilled.openapi#nullable": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      }
+    },
+    "dev.convex.api#UpdateTeamMemberRole": {
+      "type": "operation",
+      "input": {
+        "target": "dev.convex.api#UpdateTeamMemberRoleRequest"
+      },
+      "output": {
+        "target": "smithy.api#Unit"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/teams/{team_id}/update_team_member_role",
+          "code": 200
+        },
+        "smithy.api#documentation": "Update a team member's role\n\nSets either the member's built-in `role` (admin/developer) or their\n`customRoles`. The two fields are mutually exclusive: setting `role`\nclears `customRoles`, and setting `customRoles` (must be non-empty)\nputs the member in the `custom` role."
+      }
+    },
+    "dev.convex.api#Forbidden": {
+      "type": "structure",
+      "members": {},
+      "traits": {
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 403,
+        "com.distilled.openapi#errorMatchers": [
+          {
+            "status": 403
+          }
+        ]
+      }
+    },
+    "dev.convex.api#Convex": {
+      "type": "service",
+      "version": "1.0.0",
+      "operations": [
+        {
+          "target": "dev.convex.api#CreateProject"
+        },
+        {
+          "target": "dev.convex.api#GetProjectById"
+        },
+        {
+          "target": "dev.convex.api#UpdateProject"
+        },
+        {
+          "target": "dev.convex.api#ListProjects"
+        },
+        {
+          "target": "dev.convex.api#ListDeployments"
+        },
+        {
+          "target": "dev.convex.api#GetDeploymentInProjectByProjectId"
+        },
+        {
+          "target": "dev.convex.api#GetDeploymentInProjectByProjectSlug"
+        },
+        {
+          "target": "dev.convex.api#DeleteProject"
+        },
+        {
+          "target": "dev.convex.api#GetProjectBySlug"
+        },
+        {
+          "target": "dev.convex.api#CreateDeployment"
+        },
+        {
+          "target": "dev.convex.api#DeleteDeployment"
+        },
+        {
+          "target": "dev.convex.api#PlatformGetDeployment"
+        },
+        {
+          "target": "dev.convex.api#UpdateDeployment"
+        },
+        {
+          "target": "dev.convex.api#TransferDeployment"
+        },
+        {
+          "target": "dev.convex.api#ListDeploymentClasses"
+        },
+        {
+          "target": "dev.convex.api#ListDeploymentRegions"
+        },
+        {
+          "target": "dev.convex.api#ListDeploymentsForTeam"
+        },
+        {
+          "target": "dev.convex.api#ListLocalDeploymentsForTeam"
+        },
+        {
+          "target": "dev.convex.api#CreateDeployKey"
+        },
+        {
+          "target": "dev.convex.api#ListDeployKeys"
+        },
+        {
+          "target": "dev.convex.api#DeleteDeployKey"
+        },
+        {
+          "target": "dev.convex.api#CreatePreviewDeployKey"
+        },
+        {
+          "target": "dev.convex.api#ListPreviewDeployKeys"
+        },
+        {
+          "target": "dev.convex.api#DeletePreviewDeployKey"
+        },
+        {
+          "target": "dev.convex.api#ListPersonalAccessTokens"
+        },
+        {
+          "target": "dev.convex.api#CreatePersonalAccessToken"
+        },
+        {
+          "target": "dev.convex.api#DeletePersonalAccessToken"
+        },
+        {
+          "target": "dev.convex.api#ListTeamAccessTokens"
+        },
+        {
+          "target": "dev.convex.api#DeleteTeamAccessToken"
+        },
+        {
+          "target": "dev.convex.api#GetTokenDetails"
+        },
+        {
+          "target": "dev.convex.api#CreateCustomDomain"
+        },
+        {
+          "target": "dev.convex.api#DeleteCustomDomain"
+        },
+        {
+          "target": "dev.convex.api#ListCustomDomains"
+        },
+        {
+          "target": "dev.convex.api#ListTeamMembers"
+        },
+        {
+          "target": "dev.convex.api#CreateTeam"
+        },
+        {
+          "target": "dev.convex.api#CreateTeamAccessToken"
+        },
+        {
+          "target": "dev.convex.api#ListAuditLogEvents"
+        },
+        {
+          "target": "dev.convex.api#InviteTeamMember"
+        },
+        {
+          "target": "dev.convex.api#ListPendingTeamInvites"
+        },
+        {
+          "target": "dev.convex.api#CancelTeamMemberInvite"
+        },
+        {
+          "target": "dev.convex.api#ListDefaultEnvironmentVariables"
+        },
+        {
+          "target": "dev.convex.api#UpdateDefaultEnvironmentVariables"
+        },
+        {
+          "target": "dev.convex.api#CreateCustomRole"
+        },
+        {
+          "target": "dev.convex.api#ListCustomRoles"
+        },
+        {
+          "target": "dev.convex.api#UpdateCustomRole"
+        },
+        {
+          "target": "dev.convex.api#DeleteCustomRole"
+        },
+        {
+          "target": "dev.convex.api#UpdateTeamMemberRole"
+        }
+      ],
+      "traits": {
+        "smithy.api#title": "Convex Management API",
+        "smithy.api#documentation": "Management API for provisioning and managing Convex projects and deployments."
+      }
+    }
+  }
+}

@@ -1,1 +1,36 @@
-export * from "@distilled.cloud/core/traits";
+export {
+  RawResponse,
+  RawResponseRoot,
+  SensitiveValue,
+  rawResponseRootSymbol,
+  rawResponseSymbol,
+  sensitiveValueSymbol,
+} from "@distilled.cloud/core/protocol-rest";
+
+export {
+  Body,
+  FormDataFile,
+  Header,
+  Http,
+  HttpBody,
+  KeyDictionary,
+  Label,
+  Query,
+  ResponseCode,
+  UnionCases,
+  applyErrorMatchers,
+  bodySymbol,
+  errorMatchersSymbol,
+  formDataFileSymbol,
+  getErrorMatchers,
+  headerSymbol,
+  httpBodySymbol,
+  httpSymbol,
+  keyDictionarySymbol,
+  labelSymbol,
+  querySymbol,
+  responseCodeSymbol,
+  unionCasesSymbol,
+  type ErrorMatcher,
+  type HttpTrait,
+} from "@distilled.cloud/core/trait";

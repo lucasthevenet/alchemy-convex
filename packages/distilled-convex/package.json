@@ -14,64 +14,91 @@
     ".": {
       "types": "./dist/index.d.ts",
       "bun": "./src/index.ts",
-      "import": "./dist/index.js"
+      "worker": "./src/index.ts",
+      "default": "./dist/index.js"
     },
-    "./Client": {
-      "types": "./dist/client.d.ts",
-      "bun": "./src/client.ts",
-      "import": "./dist/client.js"
+    "./Category": {
+      "types": "./dist/category.d.ts",
+      "bun": "./src/category.ts",
+      "worker": "./src/category.ts",
+      "default": "./dist/category.js"
     },
     "./Credentials": {
       "types": "./dist/credentials.d.ts",
       "bun": "./src/credentials.ts",
-      "import": "./dist/credentials.js"
+      "worker": "./src/credentials.ts",
+      "default": "./dist/credentials.js"
     },
     "./Errors": {
       "types": "./dist/errors.d.ts",
       "bun": "./src/errors.ts",
-      "import": "./dist/errors.js"
+      "worker": "./src/errors.ts",
+      "default": "./dist/errors.js"
     },
     "./Operations": {
-      "types": "./dist/operations/index.d.ts",
-      "bun": "./src/operations/index.ts",
-      "import": "./dist/operations/index.js"
+      "types": "./dist/operations.d.ts",
+      "bun": "./src/operations.ts",
+      "worker": "./src/operations.ts",
+      "default": "./dist/operations.js"
+    },
+    "./Pagination": {
+      "types": "./dist/pagination.d.ts",
+      "bun": "./src/pagination.ts",
+      "worker": "./src/pagination.ts",
+      "default": "./dist/pagination.js"
+    },
+    "./Protocol": {
+      "types": "./dist/protocol.d.ts",
+      "bun": "./src/protocol.ts",
+      "worker": "./src/protocol.ts",
+      "default": "./dist/protocol.js"
     },
     "./Retry": {
       "types": "./dist/retry.d.ts",
       "bun": "./src/retry.ts",
-      "import": "./dist/retry.js"
-    },
-    "./Sensitive": {
-      "types": "./dist/sensitive.d.ts",
-      "bun": "./src/sensitive.ts",
-      "import": "./dist/sensitive.js"
+      "worker": "./src/retry.ts",
+      "default": "./dist/retry.js"
     },
     "./Traits": {
       "types": "./dist/traits.d.ts",
       "bun": "./src/traits.ts",
-      "import": "./dist/traits.js"
+      "worker": "./src/traits.ts",
+      "default": "./dist/traits.js"
+    },
+    "./convex": {
+      "types": "./dist/services/convex.d.ts",
+      "bun": "./src/services/convex.ts",
+      "worker": "./src/services/convex.ts",
+      "default": "./dist/services/convex.js"
+    },
+    "./*": {
+      "types": "./dist/services/*.d.ts",
+      "bun": "./src/services/*.ts",
+      "worker": "./src/services/*.ts",
+      "default": "./dist/services/*.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "generate": "bun run scripts/generate.ts && oxfmt src/operations",
+    "convert": "bun run scripts/convert.ts",
+    "generate": "bun run scripts/convert.ts && bun run scripts/generate.ts && oxfmt src",
     "specs:fetch": "bun run scripts/fetch-spec.ts",
     "prepublishOnly": "bun run check && bun run test && bun run build"
   },
   "dependencies": {
-    "@distilled.cloud/core": "0.29.1"
+    "@distilled.cloud/core": "1.0.0-rc.4"
   },
   "devDependencies": {
-    "@effect/platform-bun": "4.0.0-beta.99",
-    "@effect/platform-node": "4.0.0-beta.99",
+    "@effect/platform-bun": "4.0.0-rc.110",
+    "@effect/platform-node": "4.0.0-rc.110",
     "@types/node": "^24.0.0",
-    "effect": "4.0.0-beta.99",
+    "effect": "4.0.0-rc.110",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
   },
   "peerDependencies": {
-    "effect": ">=4.0.0-beta.97 <5"
+    "effect": ">=4.0.0-beta.104 <5"
   }
 }

@@ -9,7 +9,7 @@ import {
   createDeployKey,
   getProjectById,
   listProjects,
-} from "../src/operations/index.ts";
+} from "../src/operations.ts";
 
 const clientLayer = (fetch: typeof globalThis.fetch) =>
   Layer.mergeAll(

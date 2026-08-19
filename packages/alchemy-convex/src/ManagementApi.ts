@@ -24,6 +24,7 @@ import {
   type PlatformGetDeploymentOutput,
 } from "distilled-convex/Operations";
 import { ConvexApiError } from "distilled-convex/Errors";
+import type { ConvexOpContext, ConvexOpError } from "distilled-convex/Protocol";
 import { Credentials } from "./Credentials.js";
 
 export interface DeploymentKeyLease {
@@ -179,6 +180,22 @@ export class ConvexManagementApiError extends Data.TaggedError(
   readonly cause?: unknown;
 }> {}
 
+const statusByErrorTag: Readonly<Record<string, number>> = {
+  BadRequest: 400,
+  Unauthorized: 401,
+  Forbidden: 403,
+  NotFound: 404,
+  Conflict: 409,
+  UnprocessableEntity: 422,
+  Locked: 423,
+  TooManyRequests: 429,
+  InternalServerError: 500,
+  BadGateway: 502,
+  ServiceUnavailable: 503,
+  GatewayTimeout: 504,
+};
+const errorTagKey = "_tag";
+
 export class ConvexManagementApi extends Context.Service<
   ConvexManagementApi,
   {
@@ -238,23 +255,22 @@ export const ConvexManagementApiLive = (
       );
       const call = <A>(
         operation: string,
-        effect: Effect.Effect<A, ConvexApiError, GeneratedCredentials>,
+        effect: Effect.Effect<A, ConvexOpError, ConvexOpContext>,
       ): Effect.Effect<A, ConvexManagementApiError> =>
         effect.pipe(
           Effect.provide(generatedLayer),
-          Effect.mapError(
-            (cause) =>
-              new ConvexManagementApiError({
-                operation,
-                message:
-                  cause instanceof ConvexApiError
-                    ? cause.message
-                    : `Convex Management API request failed: ${String(cause)}`,
-                ...(cause instanceof ConvexApiError
-                  ? { status: cause.status }
-                  : { cause }),
-              }),
-          ),
+          Effect.mapError((cause) => {
+            const status =
+              cause instanceof ConvexApiError
+                ? cause.status
+                : statusByErrorTag[cause[errorTagKey]];
+            return new ConvexManagementApiError({
+              operation,
+              message: cause.message,
+              ...(status === undefined ? {} : { status }),
+              cause,
+            });
+          }),
         );
       const cloudDeployment = (
         operation: string,

@@ -7,11 +7,11 @@
     "plan": "bun alchemy plan alchemy.run.ts"
   },
   "dependencies": {
-    "@effect/platform-bun": "4.0.0-beta.99",
-    "alchemy": "2.0.0-beta.63",
+    "@effect/platform-bun": "4.0.0-rc.110",
+    "alchemy": "2.0.0-beta.72",
     "alchemy-convex": "workspace:*",
     "convex": "1.42.3",
-    "effect": "4.0.0-beta.99"
+    "effect": "4.0.0-rc.110"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
