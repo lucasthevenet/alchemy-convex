@@ -1,6 +1,6 @@
 {
   "name": "distilled-convex",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Effect-native Convex Management API generated from OpenAPI",
   "license": "MIT",
   "files": [
